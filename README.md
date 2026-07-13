@@ -1,31 +1,24 @@
-<p align="center">
-  <img src="https://img.shields.io/badge/gqlhunter-0.2.0-58a6ff?style=for-the-badge">
-  <img src="https://img.shields.io/github/actions/workflow/status/bess1lie/gqlhunter/ci.yml?style=for-the-badge&logo=github&label=CI">
-  <img src="https://img.shields.io/badge/tests-195_passed-brightgreen?style=for-the-badge&logo=pytest">
-  <img src="https://img.shields.io/github/v/release/bess1lie/gqlhunter?style=for-the-badge">
-  <img src="https://img.shields.io/github/license/bess1lie/gqlhunter?style=for-the-badge">
-  <img src="https://img.shields.io/github/languages/top/bess1lie/gqlhunter?style=for-the-badge">
-</p>
+# 🚀 gqlhunter — GraphQL Recon & Analysis
 
-<p align="center">
-  <a href="#demo"><img src="https://img.shields.io/badge/▶-Demo-333?style=flat-square"></a>
-  <a href="#quick-start"><img src="https://img.shields.io/badge/⚡-Quick_Start-333?style=flat-square"></a>
-  <a href="#commands"><img src="https://img.shields.io/badge/📖-Commands-333?style=flat-square"></a>
-  <a href="https://github.com/bess1lie/bounthunt"><img src="https://img.shields.io/badge/↗-bounthunt-333?style=flat-square"></a>
-</p>
+[![PyPI version](https://img.shields.io/pypi/v/gqlhunter?color=blue&style=flat-square)](https://pypi.org/project/gqlhunter/)
+[![Python version](https://img.shields.io/pypi/pyversions/gqlhunter?style=flat-square)](https://pypi.org/project/gqlhunter/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/bess1lie/gqlhunter/ci.yml?branch=main&style=flat-square)](https://github.com/bess1lie/gqlhunter/actions)
+[![Code Coverage](https://img.shields.io/badge/coverage-195%20tests-brightgreen?style=flat-square)](https://github.com/bess1lie/gqlhunter)
+[![Style: Black](https://img.shields.io/badge/style-black-000000?style=flat-square)](https://github.com/psf/black)
+[![Type: Mypy](https://img.shields.io/badge/types-mypy-blue?style=flat-square)](http://mypy-lang.org/)
+[![Security: Bandit](https://img.shields.io/badge/security-bandit-yellow?style=flat-square)](https://github.com/PyCQA/bandit)
+[![Stars](https://img.shields.io/github/stars/bess1lie/gqlhunter?style=flat-square)](https://github.com/bess1lie/gqlhunter/stargazers)
+[![Issues](https://img.shields.io/github/issues/bess1lie/gqlhunter?style=flat-square)](https://github.com/bess1lie/gqlhunter/issues)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](https://github.com/bess1lie/gqlhunter/pulls)
 
-<h1 align="center">gqlhunter</h1>
-
-<p align="center">
-  <b>GraphQL recon & analysis CLI for bug bounty programs.</b><br>
-  <i>Discover · Introspect · Analyze · Report.</i>
-</p>
+**GraphQL recon & analysis CLI for bug bounty programs.**
 
 ---
 
-## Demo
+## 🚀 Demo
 
-```text
+```bash
 $ gqlhunter discover https://example.com --scope scope.yaml
 ╭───────────────── Discovered GraphQL Endpoints ─────────────────╮
 │ URL                                        │ Status           │
@@ -46,40 +39,51 @@ $ gqlhunter dashboard --db gqlhunter.db
 Dashboard started at http://127.0.0.1:8080
 ```
 
-![Report Preview](screenshots/report-preview.png) | ![Dashboard Preview](screenshots/dashboard-preview.png)
---- | ---
-
-[Sample HTML report](screenshots/report.html)
-
 ---
 
-## Why gqlhunter?
+## ❓ Why gqlhunter?
 
 GraphQL APIs expose the entire data model through a single endpoint. Manual testing means copy-pasting introspection queries, reading JSON schemas by hand, and guessing which fields are dangerous.
 
-gqlhunter automates the ground work: endpoint discovery, schema introspection, risk classification (by field-name heuristics), IDOR candidate detection, auth analysis, and change tracking across scan runs.
+gqlhunter automates: endpoint discovery, schema introspection, risk classification, IDOR candidate detection, auth analysis, and change tracking.
 
-It complements Burp Suite and GraphQL Voyager by handling the recon layer before you dive deeper.
-
----
-
-## Comparison
-
-| Feature | Manual Workflow | GraphQL Voyager | gqlhunter |
-|---------|---------------|-----------------|-----------|
-| Endpoint discovery | ❌ | ❌ | ✓ |
-| Introspection | Manual query | ✓ | ✓ |
-| Risk heuristics | ❌ | ❌ | ✓ |
-| IDOR candidates | ❌ | ❌ | ✓ |
-| Auth comparison | Manual | ❌ | ✓ |
-| Session persistence | ❌ | ❌ | ✓ |
-| Schema diff | ❌ | ❌ | ✓ |
-| Dashboard | ❌ | ❌ | ✓ |
-| SARIF export | ❌ | ❌ | ✓ |
+| Feature | Manual | gqlhunter |
+|---------|--------|-----------|
+| Endpoint discovery | ❌ | ✅ |
+| Introspection | Manual query | ✅ |
+| Risk heuristics | ❌ | ✅ |
+| IDOR candidates | ❌ | ✅ |
+| Auth comparison | Manual | ✅ |
+| Schema diff | ❌ | ✅ |
+| SARIF export | ❌ | ✅ |
 
 ---
 
-## Architecture
+## ✨ Features
+
+- **Discovery** — Scans 18 common GraphQL paths
+- **Schema Analysis** — Full introspection with configurable depth
+- **Risk Classification** — Field-name heuristics (delete*, admin*, reset*)
+- **IDOR Detection** — Argument-based candidate detection
+- **Auth Analysis** — Compares queries with and without credentials
+- **Diff Engine** — Schema changes across scan runs
+- **Dashboard** — Built-in web UI with scan history and filters
+- **Export** — JSON (no tokens) and SARIF 2.1.0
+- **Notifications** — Slack, Telegram, webhook templates
+
+## 🛠️ Built With
+
+- **Language:** Python 3.11+
+- **CLI Framework:** Typer
+- **Database:** SQLite
+- **HTTP Client:** httpx
+- **Reports:** Jinja2
+- **Export:** SARIF 2.1.0
+- **Deployment:** Docker
+
+---
+
+## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
@@ -98,74 +102,19 @@ flowchart LR
     DB --> N[Diff / Notify]
 ```
 
-| | | | |
-|---|---|---|---|
-| <b>195+</b><br>Tests | <b>10</b><br>CLI Commands | <b>18</b><br>Discovery Paths | <b>7</b><br>Database Tables |
-
 ---
 
-## Features
-
-### 🔍 Discovery
-Scans 18 common GraphQL paths — `/graphql`, `/graphiql`, `/api`, and custom endpoints.
-
-### 📐 Schema
-Full introspection with configurable depth. Parses and stores types, queries, mutations, and subscriptions. Cyclic schema guard prevents infinite recursion.
-
-### 🧠 Analysis
-Risk classification based on field names (`delete*`, `admin*`, `reset*`). IDOR candidate detection via argument heuristics. Read-only query and mutation generator.
-
-### 🔑 Auth
-Compares identical queries with and without credentials. Persistent session save/load for long-running assessments.
-
-### 🔁 Diff & Export
-Schema diff across scan runs (Added / Modified / Removed). Export to JSON (no tokens leaked) or SARIF 2.1.0.
-
-### 📊 Reporting
-Markdown and HTML reports via Jinja2 (XSS-guarded). Findings grouped by severity, filterable via `--severity`.
-
-### 🖥️ Dashboard
-Built-in web dashboard — scan history, per-run drill-down, severity filters.
-
-### 📬 Notifications
-Template-based Slack, Telegram, and webhook notifications.
-
-### 🐳 Docker
-Ready-to-use Dockerfile and docker-compose.
-
----
-
-## Use Cases
-
-- **Bug Bounty Hunter** — Find IDOR candidates, public endpoints, risky mutations
-- **Penetration Tester** — Schema analysis, auth bypass, SARIF for reporting
-- **DevSecOps** — Track schema changes across deployments, CI integration
-- **Developer** — Understand what your GraphQL API exposes before attackers do
-
----
-
-## Quick Start
+## ⚡ Quick Start
 
 ```bash
-# Install
-pip install gqlhunter
+# From source
+git clone https://github.com/bess1lie/gqlhunter.git
+cd gqlhunter
+pip install .
 
 # Or Docker
 docker build -t gqlhunter .
 docker run --rm -v .:/app gqlhunter --help
-```
-
-### Define scope
-
-```yaml
-# scope.yaml
-targets:
-  - https://example.com
-  - https://api.example.com
-allowlist:
-  - https://example.com/graphql/public
-deny:
-  - /admin
 ```
 
 ### Full scan
@@ -177,75 +126,51 @@ gqlhunter scan https://example.com/graphql --max-depth 5
 
 ---
 
-## Commands
+## 📖 Commands
 
 | Command | Purpose |
 |---------|---------|
-| `discover` | Find GraphQL endpoints on a target |
-| `scan` | Introspection + schema analysis + risk classification |
+| `discover` | Find GraphQL endpoints |
+| `scan` | Introspection + analysis + risk classification |
 | `auth` | Compare authenticated vs anonymous responses |
-| `variants` | Generate query variants (single / combinations / random) |
-| `report` | Generate HTML or Markdown report |
-| `export` | Export findings to JSON or SARIF |
-| `diff` | Compare schema across scan runs |
-| `notify` | Send notifications via Slack / Telegram / Webhook |
+| `variants` | Generate query variants |
+| `report` | HTML or Markdown report |
+| `export` | JSON or SARIF export |
+| `diff` | Schema comparison across runs |
+| `notify` | Slack / Telegram / Webhook |
 | `dashboard` | Launch web dashboard |
-| `batch` | Run scan across multiple targets |
+| `batch` | Multi-target scan |
 
 ---
 
-## Design Decisions
+## 🗺️ Roadmap
 
-### Cyclic schema protection
-Uses `max_depth` counter (default 3) instead of tracking visited types. Simpler and predictable — any chain longer than 3 levels is truncated. Acceptable for lightweight recon sampling.
-
-### Auth analysis: same-payload comparison
-Always sends identical query with and without the Authorization header. Never substitutes different `id` values — eliminates false positives. Guardrail test proves only the header changes.
-
-### Structural args comparison in diff
-`diff` compares `args_json` structurally (`json.loads`) not by raw string — prevents false `MODIFIED` entries from JSON key reordering.
-
-### XSS protection in HTML reports
-Jinja2 auto-escape enabled for all `["html", "xml"]`. Confirmed by `test_script_in_operation_name_is_escaped`.
-
----
-
-## Releases
-
-### v0.2 — Current Release
-- [x] Auth persistence · Query variants · Dashboard · SARIF · 195 tests
-
-### v0.3 — Next
-- [ ] Batch diff over N runs
-- [ ] WebSocket subscription tester
-- [ ] VS Code extension (inline severity badges)
-- [ ] REST → GraphQL bridge detection
+| Feature | Status |
+|---------|--------|
+| Endpoint discovery | ✅ |
+| Schema introspection | ✅ |
+| Risk classification | ✅ |
+| Auth analysis | ✅ |
+| Schema diff | ✅ |
+| Dashboard | ✅ |
+| Batch diff over N runs | 🚧 |
+| WebSocket subscription tester | 🔮 |
+| VS Code extension | 🔮 |
 
 ---
 
-## Project Structure
+## 🤝 Contributing
 
-```
-gqlhunter/
-├── cli.py           # Typer CLI
-├── auth/            # Authentication analysis
-├── core/            # SQLite · HTTP · scope
-├── dashboard.py     # Web dashboard
-├── discovery/       # Endpoint discovery
-├── generator/       # Query variants
-├── introspection/   # GraphQL introspection
-├── notify/          # Slack · Telegram · Webhook
-├── report/          # HTML · Markdown · SARIF
-├── schema/          # Schema parser
-└── variants/        # Variant engine
-```
+Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE).
 
 ---
 
-## Ethics
-
-> Designed for **authorized security testing only**. Detection-only — never auto-executes mutations or brute-forces credentials.
-
----
-
-<p align="center"><b>gqlhunter</b> — GraphQL recon, automated. · <i>Sister project:</i> <a href="https://github.com/bess1lie/bounthunt">bounthunt</a> · <a href="LICENSE">MIT License</a> · <a href="https://github.com/bess1lie">bess1lie</a></p>
+<p align="center">
+  <a href="https://github.com/bess1lie/apihunter">🔍 apihunter</a> ·
+  <a href="https://github.com/bess1lie/bounthunt">🎯 bounthunt</a> ·
+  <a href="https://bess1lie.github.io">🌍 bess1lie.github.io</a>
+</p>

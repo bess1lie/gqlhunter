@@ -12,7 +12,7 @@ class HttpClient:
     timeout: float = 10.0
     max_retries: int = 2
     rate_per_second: float = 10.0
-    headers: dict[str, str] = field(default_factory=lambda: {"User-Agent": "gqlhunter/0.1.0"})
+    headers: dict[str, str] = field(default_factory=lambda: {"User-Agent": "gqlhunter/0.2.0"})
     _client: httpx.AsyncClient | None = field(default=None, repr=False)
     _sem: asyncio.Semaphore | None = field(default=None, repr=False)
     _last_request: float = field(default=0.0, repr=False)
@@ -24,7 +24,8 @@ class HttpClient:
             limits=limits,
             follow_redirects=True,
         )
-        self._sem = asyncio.Semaphore(int(self.rate_per_second))
+        # KISS: guard 0.5 rps -> Semaphore(0) deadlock, keep at least 1
+        self._sem = asyncio.Semaphore(max(1, int(self.rate_per_second)))
 
     async def request(
         self,
@@ -51,7 +52,7 @@ class HttpClient:
                 except (httpx.TimeoutException, httpx.ConnectError) as exc:
                     last_exc = exc
                     if attempt < self.max_retries:
-                        wait = 2 ** attempt
+                        wait = 2**attempt
                         await asyncio.sleep(wait)
                     continue
 
@@ -61,9 +62,7 @@ class HttpClient:
     async def get(self, url: str, **kwargs: Any) -> httpx.Response:
         return await self.request("GET", url, **kwargs)
 
-    async def post(
-        self, url: str, json: dict[str, Any] | None = None, **kwargs: Any
-    ) -> httpx.Response:
+    async def post(self, url: str, json: dict[str, Any] | None = None, **kwargs: Any) -> httpx.Response:
         return await self.request("POST", url, json=json, **kwargs)
 
     async def _rate_limit(self) -> None:

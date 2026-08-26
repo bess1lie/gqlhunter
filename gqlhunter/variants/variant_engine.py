@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import json
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
-from gqlhunter.generator.query_builder import build_as_json, build_mutation, build_query
+from gqlhunter.generator.query_builder import build_mutation, build_query
 from gqlhunter.schema.parser import ArgType, Field, FieldArg, SchemaType
 
 
@@ -23,10 +23,12 @@ def _field_from_op(op: dict) -> Field:
     if op.get("args_json"):
         raw = json.loads(op["args_json"])
         for a in raw:
-            args.append(FieldArg(
-                name=a["name"],
-                type=ArgType(kind="SCALAR", name=a["type"], of_type=a["type"]),
-            ))
+            args.append(
+                FieldArg(
+                    name=a["name"],
+                    type=ArgType(kind="SCALAR", name=a["type"], of_type=a["type"]),
+                )
+            )
     return Field(
         name=op["name"],
         description=op.get("description"),
@@ -40,9 +42,7 @@ def _alias_variant(field: Field, types_by_name: dict[str, SchemaType], max_depth
     lines = base.split("\n")
     if len(lines) >= 2:
         inner = lines[1].strip()
-        aliases = "\n".join(
-            f"  a{i}: {inner.lstrip()}" for i in range(1, 4)
-        )
+        aliases = "\n".join(f"  a{i}: {inner.lstrip()}" for i in range(1, 4))
         return f"{{\n{aliases}\n}}"
     return base
 
@@ -82,22 +82,26 @@ def generate_variants(
 
         if strategy == "single":
             q = _alias_variant(field, types_by_name, max_depth)
-            variants.append(Variant(
-                variant_type="alias",
-                operation_type=op_type,
-                operation_name=op_name,
-                query=q,
-                description="Aliased 3x",
-            ))
-            if op_type == "mutation":
-                qm = build_mutation(field, types_by_name, max_depth)
-                variants.append(Variant(
-                    variant_type="standard",
+            variants.append(
+                Variant(
+                    variant_type="alias",
                     operation_type=op_type,
                     operation_name=op_name,
-                    query=qm,
-                    description="Standard mutation (manual verify)",
-                ))
+                    query=q,
+                    description="Aliased 3x",
+                )
+            )
+            if op_type == "mutation":
+                qm = build_mutation(field, types_by_name, max_depth)
+                variants.append(
+                    Variant(
+                        variant_type="standard",
+                        operation_type=op_type,
+                        operation_name=op_name,
+                        query=qm,
+                        description="Standard mutation (manual verify)",
+                    )
+                )
 
         elif strategy == "combinations":
             alias_q = _alias_variant(field, types_by_name, max_depth)

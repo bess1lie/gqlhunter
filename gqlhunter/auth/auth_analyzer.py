@@ -50,9 +50,7 @@ async def analyze_auth(
         )
 
     try:
-        with_resp = await client.post(
-            endpoint, json=query_payload, headers={"Authorization": auth_header}
-        )
+        with_resp = await client.post(endpoint, json=query_payload, headers={"Authorization": auth_header})
     except Exception as exc:
         return AuthResult(
             endpoint=endpoint,
@@ -66,7 +64,22 @@ async def analyze_auth(
     w_token_body = _preview(with_resp.text)
     wo_token_body = _preview(without_resp.text)
 
-    if without_resp.status_code == 200:
+    # Body-level check: GraphQL often returns 200 with {"errors":[{"message":"Unauthorized"}]} — treat as auth required
+    def _is_unauthorized_body(body: str | None) -> bool:
+        if not body:
+            return False
+        low = body.lower()
+        return (
+            "unauthorized" in low
+            or "unauthenticated" in low
+            or "forbidden" in low
+            or "not authorised" in low
+            or "not authorized" in low
+        )
+
+    if _is_unauthorized_body(wo_token_body) and not _is_unauthorized_body(w_token_body):
+        classification = AuthClassification.AUTH_REQUIRED
+    elif without_resp.status_code == 200:
         if with_resp.status_code == 200:
             if w_token_body == wo_token_body:
                 classification = AuthClassification.OVER_PERMISSIVE

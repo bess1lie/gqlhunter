@@ -7,16 +7,38 @@ from gqlhunter.schema.parser import Field
 CRITICAL_PREFIXES = ["delete", "remove", "destroy", "drop", "truncate", "purge"]
 HIGH_PREFIXES = ["admin", "setrole", "resetpassword", "resetpwd", "disable", "enable"]
 MEDIUM_PREFIXES = [
-    "update", "create", "add", "edit", "modify", "insert", "upsert",
-    "set", "change", "register", "upload",
+    "update",
+    "create",
+    "add",
+    "edit",
+    "modify",
+    "insert",
+    "upsert",
+    "set",
+    "change",
+    "register",
+    "upload",
 ]
 INFO_PREFIXES = ["get", "list", "search", "find", "query", "lookup"]
 
 IDOR_ARG_NAMES = {
-    "id", "userid", "user_id", "accountid", "account_id",
-    "documentid", "document_id", "customerid", "customer_id",
-    "profileid", "profile_id", "email", "useremail", "user_email",
-    "uid", "guid", "uuid",
+    "id",
+    "userid",
+    "user_id",
+    "accountid",
+    "account_id",
+    "documentid",
+    "document_id",
+    "customerid",
+    "customer_id",
+    "profileid",
+    "profile_id",
+    "email",
+    "useremail",
+    "user_email",
+    "uid",
+    "guid",
+    "uuid",
 }
 
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}

@@ -93,9 +93,7 @@ class Database:
 
     def create_scan_run(self, endpoint: str) -> int:
         conn = self.connect()
-        cur = conn.execute(
-            "INSERT INTO scan_runs (endpoint) VALUES (?)", (endpoint,)
-        )
+        cur = conn.execute("INSERT INTO scan_runs (endpoint) VALUES (?)", (endpoint,))
         conn.commit()
         return cur.lastrowid
 
@@ -108,9 +106,7 @@ class Database:
 
     def upsert_endpoint(self, url: str, status: str, scan_run_id: int) -> int:
         conn = self.connect()
-        existing = conn.execute(
-            "SELECT id FROM endpoints WHERE url = ?", (url,)
-        ).fetchone()
+        existing = conn.execute("SELECT id FROM endpoints WHERE url = ?", (url,)).fetchone()
         if existing:
             conn.execute(
                 "UPDATE endpoints SET status = ?, scan_run_id = ? WHERE id = ?",
@@ -134,9 +130,7 @@ class Database:
         scan_run_id: int,
     ) -> int:
         cur = self.connect().execute(
-            "INSERT INTO schema_types "
-            "(endpoint_id, name, kind, description, scan_run_id) "
-            "VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO schema_types (endpoint_id, name, kind, description, scan_run_id) VALUES (?, ?, ?, ?, ?)",
             (endpoint_id, name, kind, description, scan_run_id),
         )
         self.connect().commit()
@@ -182,9 +176,7 @@ class Database:
 
     def get_endpoints(self, scan_run_id: int | None = None) -> list[dict[str, Any]]:
         if scan_run_id:
-            rows = self.connect().execute(
-                "SELECT * FROM endpoints WHERE scan_run_id = ?", (scan_run_id,)
-            ).fetchall()
+            rows = self.connect().execute("SELECT * FROM endpoints WHERE scan_run_id = ?", (scan_run_id,)).fetchall()
         else:
             rows = self.connect().execute("SELECT * FROM endpoints").fetchall()
         return [dict(r) for r in rows]
@@ -206,10 +198,14 @@ class Database:
         return [dict(r) for r in rows]
 
     def get_scan_runs_for_endpoint(self, endpoint: str) -> list[dict[str, Any]]:
-        rows = self.connect().execute(
-            "SELECT * FROM scan_runs WHERE endpoint = ? ORDER BY id ASC",
-            (endpoint,),
-        ).fetchall()
+        rows = (
+            self.connect()
+            .execute(
+                "SELECT * FROM scan_runs WHERE endpoint = ? ORDER BY id ASC",
+                (endpoint,),
+            )
+            .fetchall()
+        )
         return [dict(r) for r in rows]
 
     def insert_auth_result(
@@ -227,25 +223,28 @@ class Database:
             "(scan_run_id, endpoint, classification, with_token_status, "
             "without_token_status, with_token_body_preview, without_token_body_preview) "
             "VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (scan_run_id, endpoint, classification, with_token_status,
-             without_token_status, with_token_body_preview, without_token_body_preview),
+            (
+                scan_run_id,
+                endpoint,
+                classification,
+                with_token_status,
+                without_token_status,
+                with_token_body_preview,
+                without_token_body_preview,
+            ),
         )
         self.connect().commit()
         return cur.lastrowid
 
     def get_auth_results(self, scan_run_id: int | None = None) -> list[dict[str, Any]]:
         if scan_run_id:
-            rows = self.connect().execute(
-                "SELECT * FROM auth_results WHERE scan_run_id = ?", (scan_run_id,)
-            ).fetchall()
+            rows = self.connect().execute("SELECT * FROM auth_results WHERE scan_run_id = ?", (scan_run_id,)).fetchall()
         else:
             rows = self.connect().execute("SELECT * FROM auth_results").fetchall()
         return [dict(r) for r in rows]
 
     def get_latest_scan_run(self) -> dict[str, Any] | None:
-        row = self.connect().execute(
-            "SELECT * FROM scan_runs ORDER BY id DESC LIMIT 1"
-        ).fetchone()
+        row = self.connect().execute("SELECT * FROM scan_runs ORDER BY id DESC LIMIT 1").fetchone()
         return dict(row) if row else None
 
     def close(self) -> None:

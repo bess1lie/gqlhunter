@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 import json
-from http.server import HTTPServer, BaseHTTPRequestHandler
-from pathlib import Path
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any
 
 from gqlhunter.core.db import Database
@@ -36,14 +35,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
         db.connect()
         db.initialize()
         conn = db.connect()
-        rows = conn.execute(
-            "SELECT id, endpoint, started_at, finished_at FROM scan_runs ORDER BY id DESC"
-        ).fetchall()
+        rows = conn.execute("SELECT id, endpoint, started_at, finished_at FROM scan_runs ORDER BY id DESC").fetchall()
         runs = [dict(r) for r in rows]
         for r in runs:
-            ep_count = conn.execute(
-                "SELECT COUNT(*) as c FROM endpoints WHERE scan_run_id = ?", (r["id"],)
-            ).fetchone()["c"]
+            ep_count = conn.execute("SELECT COUNT(*) as c FROM endpoints WHERE scan_run_id = ?", (r["id"],)).fetchone()[
+                "c"
+            ]
             op_count = conn.execute(
                 "SELECT COUNT(*) as c FROM operations WHERE scan_run_id = ?", (r["id"],)
             ).fetchone()["c"]
@@ -90,9 +87,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         run = db.get_latest_scan_run()
         if not run or run["id"] != rid:
-            row = db.connect().execute(
-                "SELECT * FROM scan_runs WHERE id = ?", (rid,)
-            ).fetchone()
+            row = db.connect().execute("SELECT * FROM scan_runs WHERE id = ?", (rid,)).fetchone()
             run = dict(row) if row else None
         if not run:
             self._serve_error("Scan run not found")
@@ -111,8 +106,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         schema_summary: dict | None = None
         if operations:
+
             def _op_dict(o):
                 return {"name": o["name"], "return_type": o["return_type"], "args": o["args_json"] or "\u2014"}
+
             queries = [_op_dict(o) for o in operations if o["type"] == "query"]
             mutations = [_op_dict(o) for o in operations if o["type"] == "mutation"]
             schema_summary = {
@@ -127,8 +124,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
         findings = [dict(r) for r in risk_rows]
         date_str = run["started_at"]
         html = render_html(
-            run["endpoint"], run["id"], date_str, endpoints,
-            schema_summary, findings, auth_results,
+            run["endpoint"],
+            run["id"],
+            date_str,
+            endpoints,
+            schema_summary,
+            findings,
+            auth_results,
         )
         db.close()
         self.send_response(200)
@@ -153,6 +155,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def log_message(self, format: str, *args: Any) -> None:
         from gqlhunter.cli import console
+
         console.print(f"  [dim]{args[0]} - {args[1]} {args[2]}[/]")
 
 
@@ -216,6 +219,7 @@ def create_dashboard_server(db_path: str, host: str = "127.0.0.1", port: int = 8
 
 def run_dashboard(db_path: str, host: str = "127.0.0.1", port: int = 8080) -> None:
     from gqlhunter.cli import console
+
     console.print(f"[bold green]Dashboard started[/] at [cyan]http://{host}:{port}[/]")
     if host == "127.0.0.1":
         console.print("  [dim]Only accessible from localhost. Use --host 0.0.0.0 for network access.[/]")

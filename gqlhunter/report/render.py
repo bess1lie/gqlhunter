@@ -320,9 +320,7 @@ def render_markdown(
     findings: list[dict[str, Any]],
     auth_results: list[dict[str, Any]] | None = None,
 ) -> str:
-    template = Environment(
-        loader=BaseLoader(), autoescape=False
-    ).from_string(MARKDOWN_TEMPLATE)
+    template = Environment(loader=BaseLoader(), autoescape=False).from_string(MARKDOWN_TEMPLATE)
     return template.render(
         target=target,
         scan_run_id=scan_run_id,
@@ -337,8 +335,11 @@ def render_markdown(
 
 SEVERITY_ORDER = ["critical", "high", "medium", "low", "info"]
 SEVERITY_LABELS = {
-    "critical": "Critical", "high": "High", "medium": "Medium",
-    "low": "Low", "info": "Info",
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "info": "Info",
 }
 
 

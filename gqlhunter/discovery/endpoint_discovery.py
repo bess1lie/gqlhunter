@@ -58,6 +58,15 @@ async def discover_endpoints(
 
         try:
             resp = await client.get(url)
+            # POST-only GraphQL endpoints return 405/404 on GET. Probe with minimal POST.
+            if resp.status_code in (404, 405, 501):
+                try:
+                    post_resp = await client.post(url, json={"query": "{ __typename }"})
+                    # Prefer POST result if it looks like GraphQL (JSON)
+                    if post_resp.status_code < 500:
+                        resp = post_resp
+                except Exception:
+                    pass
         except Exception:
             continue
 

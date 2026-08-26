@@ -29,9 +29,7 @@ def _version_callback(value: bool) -> None:
 
 @app.callback()
 def _main(
-    version: bool = typer.Option(
-        False, "--version", help="Show version and exit", callback=_version_callback
-    ),
+    version: bool = typer.Option(False, "--version", help="Show version and exit", callback=_version_callback),
 ) -> None:
     pass
 
@@ -46,17 +44,28 @@ def discover(
     asyncio.run(_discover(target, scope, rate, timeout))
 
 
+def _args_json(field) -> str | None:
+    """DRY helper: serialize field args to JSON. Single Responsibility: one place for arg serialization."""
+    if not field.args:
+        return None
+    return json.dumps([{"name": a.name, "type": a.type.name or a.type.kind} for a in field.args])
+
+
+def _return_type_name(field) -> str | None:
+    """KISS helper: extract return type name."""
+    return field.return_type.name if field.return_type else None
+
+
 async def _discover(target: str, scope_path: Path, rate: float, timeout: float) -> None:
     from gqlhunter.core.db import Database
     from gqlhunter.core.http_client import HttpClient
     from gqlhunter.core.scope import Scope
     from gqlhunter.discovery.endpoint_discovery import discover_endpoints
-    from gqlhunter.introspection.introspection import IntrospectionStatus, run_introspection
-    from gqlhunter.schema.parser import parse as parse_schema
 
     scope_obj = Scope.from_yaml(str(scope_path))
     db = Database(f"gqlhunter_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}.db")
     db.initialize()
+    run_id = db.create_scan_run(target)
 
     async with HttpClient(timeout=timeout, rate_per_second=rate) as client:
         console.print(f"[bold]Discovering[/] endpoints at [cyan]{target}[/]")
@@ -64,6 +73,19 @@ async def _discover(target: str, scope_path: Path, rate: float, timeout: float) 
 
         if not discovered:
             console.print("[yellow]No endpoints discovered.[/]")
+        else:
+            for ep in discovered:
+                db.upsert_endpoint(ep.url, str(ep.status_code), run_id)
+            table = Table(title="Discovered GraphQL Endpoints")
+            table.add_column("URL", style="cyan")
+            table.add_column("Status")
+            for ep in discovered:
+                status = f"[green]{ep.status_code} OK[/]" if 200 <= ep.status_code < 300 else str(ep.status_code)
+                table.add_row(ep.url, status)
+            console.print(table)
+            console.print(f"[dim]Persisted {len(discovered)} endpoints to {db.path}[/]")
+
+    db.finish_scan_run(run_id)
     db.close()
 
 
@@ -74,12 +96,8 @@ def auth(
     auth_header: str | None = typer.Option(
         None, "--auth-header", help="Authorization header value (e.g. 'Bearer ...')"
     ),
-    session: Path | None = typer.Option(
-        None, "--session", help="Load auth header from session file"
-    ),
-    save_session: Path | None = typer.Option(
-        None, "--save-session", help="Save auth header to session file"
-    ),
+    session: Path | None = typer.Option(None, "--session", help="Load auth header from session file"),
+    save_session: Path | None = typer.Option(None, "--save-session", help="Save auth header to session file"),
     db_path: Path = typer.Option(..., "--db", help="Path to SQLite database", exists=True),
     rate: float = typer.Option(10.0, "--rate", help="Requests per second"),
     timeout: float = typer.Option(10.0, "--timeout", help="Request timeout in seconds"),
@@ -95,9 +113,15 @@ def auth(
 
 
 async def _auth(
-    endpoint: str, scope_path: Path, auth_header: str | None,
-    session_path: Path | None, save_session_path: Path | None,
-    db_path: Path, rate: float, timeout: float, max_depth: int = 3,
+    endpoint: str,
+    scope_path: Path,
+    auth_header: str | None,
+    session_path: Path | None,
+    save_session_path: Path | None,
+    db_path: Path,
+    rate: float,
+    timeout: float,
+    max_depth: int = 3,
 ) -> None:
     from gqlhunter.auth.auth_analyzer import analyze_auth
     from gqlhunter.auth.session import resolve_auth_header, save_session
@@ -134,7 +158,9 @@ async def _auth(
         with_token_status=result.with_token_status,
         without_token_status=result.without_token_status,
         with_token_body_preview=preview[:200] if preview else None,
-        without_token_body_preview=result.without_token_body_preview[:200] if result.without_token_body_preview else None,
+        without_token_body_preview=result.without_token_body_preview[:200]
+        if result.without_token_body_preview
+        else None,
     )
     db.finish_scan_run(run_id)
 
@@ -152,7 +178,6 @@ async def _auth(
     db.close()
 
 
-
 @app.command()
 def scan(
     endpoint: str = typer.Argument(..., help="GraphQL endpoint URL"),
@@ -160,12 +185,8 @@ def scan(
     auth_header: str | None = typer.Option(
         None, "--auth-header", help="Authorization header value (e.g. 'Bearer ...')"
     ),
-    session: Path | None = typer.Option(
-        None, "--session", help="Load auth header from session file"
-    ),
-    save_session: Path | None = typer.Option(
-        None, "--save-session", help="Save auth header to session file"
-    ),
+    session: Path | None = typer.Option(None, "--session", help="Load auth header from session file"),
+    save_session: Path | None = typer.Option(None, "--save-session", help="Save auth header to session file"),
     rate: float = typer.Option(10.0, "--rate", help="Requests per second"),
     timeout: float = typer.Option(10.0, "--timeout", help="Request timeout in seconds"),
     max_depth: int = typer.Option(3, "--max-depth", help="Maximum nesting depth for introspection"),
@@ -174,10 +195,16 @@ def scan(
 
 
 async def _scan(
-    endpoint: str, scope_path: Path, auth_header: str | None,
-    session_path: Path | None, save_session_path: Path | None,
-    rate: float, timeout: float, max_depth: int = 3,
+    endpoint: str,
+    scope_path: Path,
+    auth_header: str | None,
+    session_path: Path | None,
+    save_session_path: Path | None,
+    rate: float,
+    timeout: float,
+    max_depth: int = 3,
 ) -> None:
+    from gqlhunter.analyzer.risk import analyze_operations
     from gqlhunter.auth.session import resolve_auth_header, save_session
     from gqlhunter.core.db import Database
     from gqlhunter.core.http_client import HttpClient
@@ -212,34 +239,56 @@ async def _scan(
             for st in parsed.types:
                 db.insert_schema_type(ep_id, st.name, st.kind, st.description, run_id)
 
-            def _make_args_json(field):
-                if not field.args:
-                    return None
-                return json.dumps(
-                    [{"name": a.name, "type": a.type.name or a.type.kind} for a in field.args]
-                )
-
-            def _ret_type(field):
-                return field.return_type.name if field.return_type else None
-
             for f in parsed.queries:
                 db.insert_operation(
-                    ep_id, "query", f.name, _make_args_json(f),
-                    _ret_type(f), f.description, run_id,
+                    ep_id,
+                    "query",
+                    f.name,
+                    _args_json(f),
+                    _return_type_name(f),
+                    f.description,
+                    run_id,
                 )
 
             for f in parsed.mutations:
                 db.insert_operation(
-                    ep_id, "mutation", f.name, _make_args_json(f),
-                    _ret_type(f), f.description, run_id,
+                    ep_id,
+                    "mutation",
+                    f.name,
+                    _args_json(f),
+                    _return_type_name(f),
+                    f.description,
+                    run_id,
                 )
 
             for f in parsed.subscriptions:
                 db.insert_operation(
-                    ep_id, "subscription", f.name, _make_args_json(f),
-                    _ret_type(f), f.description, run_id,
+                    ep_id,
+                    "subscription",
+                    f.name,
+                    _args_json(f),
+                    _return_type_name(f),
+                    f.description,
+                    run_id,
                 )
 
+            # Risk analysis — single source of truth, DRY with batch
+            risk_results = analyze_operations(parsed.queries, parsed.mutations, parsed.subscriptions or None)
+            if risk_results:
+                all_ops = db.get_operations(scan_run_id=run_id)
+                op_id_map = {(op["type"], op["name"]): op["id"] for op in all_ops}
+                for rr in risk_results:
+                    op_id = op_id_map.get((rr.operation_type, rr.operation_name), 0)
+                    db.insert_risk_finding(
+                        op_id,
+                        rr.operation_type,
+                        rr.operation_name,
+                        rr.severity,
+                        rr.category,
+                        rr.detail,
+                        run_id,
+                    )
+                console.print(f"[yellow]Risk findings: {len(risk_results)} classified[/]")
             console.print(
                 f"[green]Stored {len(parsed.types)} types, "
                 f"{len(parsed.queries)} queries, "
@@ -271,8 +320,12 @@ def variants(
 
 
 async def _variants(
-    db_path: Path, output: Path | None, strategy: str, max_depth: int,
-    scan_run_id: int | None, pretty: bool,
+    db_path: Path,
+    output: Path | None,
+    strategy: str,
+    max_depth: int,
+    scan_run_id: int | None,
+    pretty: bool,
 ) -> None:
     from gqlhunter.core.db import Database
     from gqlhunter.variants.variant_engine import generate_variants, variants_to_json
@@ -312,11 +365,10 @@ async def _variants(
         raise typer.Exit(code=1)
 
     conn = db.connect()
-    types_rows = conn.execute(
-        "SELECT * FROM schema_types WHERE scan_run_id = ?", (run["id"],)
-    ).fetchall()
+    types_rows = conn.execute("SELECT * FROM schema_types WHERE scan_run_id = ?", (run["id"],)).fetchall()
 
-    from gqlhunter.schema.parser import SchemaType, ArgType, Field as ParserField
+    from gqlhunter.schema.parser import SchemaType
+
     types_by_name: dict[str, SchemaType] = {}
     for row in types_rows:
         dr = dict(row)
@@ -324,8 +376,13 @@ async def _variants(
             kind=dr["kind"],
             name=dr["name"],
             description=dr.get("description"),
-            fields=[],
+            fields=[],  # DB light: fields not stored, variants handle empty
         )
+    # Fallback: ensure return types referenced by operations exist as OBJECT placeholders so depth variants don't crash
+    for op in operations:
+        rt = op.get("return_type")
+        if rt and rt not in types_by_name:
+            types_by_name[rt] = SchemaType(kind="OBJECT", name=rt, description=None, fields=[])
 
     result = generate_variants(operations, types_by_name, strategy=strategy, max_depth=max_depth)
 
@@ -364,9 +421,14 @@ def notify(
 
 
 async def _notify(
-    channel: str, db_path: Path, scope_path: Path | None,
-    webhook_url: str | None, telegram_token: str | None, telegram_chat: str | None,
-    template_dir: Path | None, scan_run_id: int | None,
+    channel: str,
+    db_path: Path,
+    scope_path: Path | None,
+    webhook_url: str | None,
+    telegram_token: str | None,
+    telegram_chat: str | None,
+    template_dir: Path | None,
+    scan_run_id: int | None,
 ) -> None:
     from gqlhunter.core.db import Database
     from gqlhunter.core.scope import Scope
@@ -410,13 +472,9 @@ async def _notify(
     endpoints = db.get_endpoints(scan_run_id=run["id"])
     operations = db.get_operations(scan_run_id=run["id"])
     conn = db.connect()
-    types_rows = conn.execute(
-        "SELECT * FROM schema_types WHERE scan_run_id = ?", (run["id"],)
-    ).fetchall()
+    types_rows = conn.execute("SELECT * FROM schema_types WHERE scan_run_id = ?", (run["id"],)).fetchall()
     auth_results = db.get_auth_results(scan_run_id=run["id"])
-    risk_rows = conn.execute(
-        "SELECT * FROM risk_findings WHERE scan_run_id = ?", (run["id"],)
-    ).fetchall()
+    risk_rows = conn.execute("SELECT * FROM risk_findings WHERE scan_run_id = ?", (run["id"],)).fetchall()
 
     context = {
         "endpoint": run["endpoint"],
@@ -452,6 +510,7 @@ async def _notify(
                 console.print("[red]--webhook-url is required for webhook[/]")
                 raise typer.Exit(code=1)
             import json
+
             payload = json.loads(message)
             send_webhook(webhook_url, payload)
     except Exception as exc:
@@ -468,10 +527,12 @@ def report(
     db_path: Path = typer.Option(..., "--db", help="Path to SQLite database", exists=True),
     format: str = typer.Option("markdown", "--format", help="Report format: markdown or html"),
     output: Path | None = typer.Option(None, "--output", "-o", help="Output file (default: stdout)"),
-    severity: str | None = typer.Option(None, "--severity", "-s", help="Minimum severity filter: critical, high, medium, low, info"),
+    severity: str | None = typer.Option(
+        None, "--severity", "-s", help="Minimum severity filter: critical, high, medium, low, info"
+    ),
 ) -> None:
     from gqlhunter.core.db import Database
-    from gqlhunter.report.render import render_html, render_markdown, SEVERITY_ORDER
+    from gqlhunter.report.render import SEVERITY_ORDER, render_html, render_markdown
 
     db = Database(db_path)
     db.connect()
@@ -487,6 +548,7 @@ def report(
 
     schema_summary: dict | None = None
     if operations:
+
         def _op_dict(o):
             return {
                 "name": o["name"],
@@ -520,9 +582,7 @@ def report(
     auth_results = db.get_auth_results(scan_run_id=run["id"])
 
     conn = db.connect()
-    risk_findings = conn.execute(
-        "SELECT * FROM risk_findings WHERE scan_run_id = ?", (run["id"],)
-    ).fetchall()
+    risk_findings = conn.execute("SELECT * FROM risk_findings WHERE scan_run_id = ?", (run["id"],)).fetchall()
     findings: list[dict] = [dict(r) for r in risk_findings]
 
     date_str = run["started_at"]
@@ -557,17 +617,14 @@ def _collect_export_data(db: Database, run: dict, *, severity_filter: str | None
     )
     auth_results = db.get_auth_results(scan_run_id=run["id"])
     conn = db.connect()
-    types_rows = conn.execute(
-        "SELECT * FROM schema_types WHERE scan_run_id = ?", (run["id"],)
-    ).fetchall()
+    types_rows = conn.execute("SELECT * FROM schema_types WHERE scan_run_id = ?", (run["id"],)).fetchall()
 
-    risk_rows = conn.execute(
-        "SELECT * FROM risk_findings WHERE scan_run_id = ?", (run["id"],)
-    ).fetchall()
+    risk_rows = conn.execute("SELECT * FROM risk_findings WHERE scan_run_id = ?", (run["id"],)).fetchall()
     risk_findings = [dict(r) for r in risk_rows]
 
     if severity_filter:
         from gqlhunter.report.render import SEVERITY_ORDER
+
         sev_idx = SEVERITY_ORDER.index(severity_filter) if severity_filter in SEVERITY_ORDER else -1
         if sev_idx != -1:
             risk_findings = [f for f in risk_findings if SEVERITY_ORDER.index(f.get("severity", "info")) <= sev_idx]
@@ -587,7 +644,9 @@ def export(
     db_path: Path = typer.Option(..., "--db", help="Path to SQLite database", exists=True),
     output_dir: Path = typer.Option(..., "--output", help="Output directory"),
     sarif: bool = typer.Option(False, "--sarif", help="Generate SARIF 2.1.0 report"),
-    severity: str | None = typer.Option(None, "--severity", "-s", help="Minimum severity filter: critical, high, medium, low, info"),
+    severity: str | None = typer.Option(
+        None, "--severity", "-s", help="Minimum severity filter: critical, high, medium, low, info"
+    ),
 ) -> None:
     from gqlhunter.core.db import Database
     from gqlhunter.report.sarif import generate_sarif
@@ -678,12 +737,14 @@ def diff_operations(
             changes.append(f"return: {old_ret} \u2192 {new_ret}")
 
         if changes:
-            results.append({
-                "change": "modified",
-                "type": key[0],
-                "name": key[1],
-                "detail": "; ".join(changes),
-            })
+            results.append(
+                {
+                    "change": "modified",
+                    "type": key[0],
+                    "name": key[1],
+                    "detail": "; ".join(changes),
+                }
+            )
 
     sort_order = {"added": 0, "modified": 1, "removed": 2}
     results.sort(key=lambda r: (sort_order.get(r["change"], 99), r["type"], r["name"]))
@@ -693,9 +754,7 @@ def diff_operations(
 @app.command()
 def diff(
     db_path: Path = typer.Option(..., "--db", help="Path to SQLite database", exists=True),
-    endpoint: str | None = typer.Option(
-        None, "--endpoint", help="Filter to specific endpoint URL"
-    ),
+    endpoint: str | None = typer.Option(None, "--endpoint", help="Filter to specific endpoint URL"),
 ) -> None:
     from gqlhunter.core.db import Database
 
@@ -710,9 +769,7 @@ def diff(
             (endpoint,),
         ).fetchall()
     else:
-        runs = conn.execute(
-            "SELECT * FROM scan_runs ORDER BY id DESC LIMIT 2"
-        ).fetchall()
+        runs = conn.execute("SELECT * FROM scan_runs ORDER BY id DESC LIMIT 2").fetchall()
 
     if len(runs) < 2:
         console.print("[yellow]Need at least 2 scan runs to diff.[/]")
@@ -765,12 +822,8 @@ def batch(
     auth_header: str | None = typer.Option(
         None, "--auth-header", help="Authorization header value (e.g. 'Bearer ...')"
     ),
-    output_dir: Path | None = typer.Option(
-        None, "--output", "-o", help="Output directory for exports"
-    ),
-    db_path: Path | None = typer.Option(
-        None, "--db", help="Path to SQLite database (auto-generated if not set)"
-    ),
+    output_dir: Path | None = typer.Option(None, "--output", "-o", help="Output directory for exports"),
+    db_path: Path | None = typer.Option(None, "--db", help="Path to SQLite database (auto-generated if not set)"),
 ) -> None:
     """Batch scan multiple GraphQL endpoints from scope.yaml.
 
@@ -781,8 +834,11 @@ def batch(
 
 
 async def _batch(
-    scope_path: Path, rate: float, timeout: float,
-    auth_header: str | None, output_dir: Path | None,
+    scope_path: Path,
+    rate: float,
+    timeout: float,
+    auth_header: str | None,
+    output_dir: Path | None,
     db_path: Path | None,
 ) -> None:
     from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn
@@ -867,16 +923,6 @@ async def _batch(
                             for st in parsed.types:
                                 db.insert_schema_type(ep_id, st.name, st.kind, st.description, run_id)
 
-                            def _make_args_json(field):
-                                if not field.args:
-                                    return None
-                                return json.dumps(
-                                    [{"name": a.name, "type": a.type.name or a.type.kind} for a in field.args]
-                                )
-
-                            def _ret_type(field):
-                                return field.return_type.name if field.return_type else None
-
                             for op_type, fields in [
                                 ("query", parsed.queries),
                                 ("mutation", parsed.mutations),
@@ -884,8 +930,13 @@ async def _batch(
                             ]:
                                 for f in fields:
                                     db.insert_operation(
-                                        ep_id, op_type, f.name, _make_args_json(f),
-                                        _ret_type(f), f.description, run_id,
+                                        ep_id,
+                                        op_type,
+                                        f.name,
+                                        _args_json(f),
+                                        _return_type_name(f),
+                                        f.description,
+                                        run_id,
                                     )
 
                             all_ops = db.get_operations(scan_run_id=run_id)
@@ -908,9 +959,7 @@ async def _batch(
                                     description=op.get("description"),
                                     args=args,
                                     return_type=(
-                                        ArgType(kind="", name=op.get("return_type"))
-                                        if op.get("return_type")
-                                        else None
+                                        ArgType(kind="", name=op.get("return_type")) if op.get("return_type") else None
                                     ),
                                 )
                                 if op["type"] == "query":
@@ -978,4 +1027,5 @@ def dashboard(
     to make accessible from other machines on the network.
     """
     from gqlhunter.dashboard import run_dashboard
+
     run_dashboard(str(db_path), host=host, port=port)

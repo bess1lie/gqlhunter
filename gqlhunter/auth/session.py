@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 
@@ -12,7 +12,7 @@ class SessionError(Exception):
 def save_session(path: str | Path, auth_header: str, endpoint: str | None = None) -> None:
     data = {
         "auth_header": auth_header,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(UTC).isoformat(),
     }
     if endpoint:
         data["endpoint"] = endpoint

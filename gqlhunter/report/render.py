@@ -162,7 +162,9 @@ function showTab(severity) {
 <div class="tabs">
   {% for severity, label, color, items in findings_groups %}
   {% if items %}
-  <button class="tab-btn {{ 'active' if loop.first else '' }}" data-severity="{{ severity }}" onclick="showTab('{{ severity }}')">
+  <button class="tab-btn {{ 'active' if loop.first else '' }}"
+          data-severity="{{ severity }}"
+          onclick="showTab('{{ severity }}')">
     {{ label }}
     <span class="findings-count" style="background: {{ color }}">{{ items | length }}</span>
   </button>
@@ -199,7 +201,13 @@ function showTab(severity) {
   {% for a in auth_results %}
     <tr>
       <td><code>{{ a.endpoint }}</code></td>
-      <td><span class="severity-tag" style="background: {{ _severity_color('high') if a.classification in ('over_permissive',) else _severity_color('medium') if a.classification == 'public' else _severity_color('low') }}">{{ a.classification }}</span></td>
+<td><span class="severity-tag"
+            style="background: {{
+                _severity_color('high') if a.classification in ('over_permissive',)
+                else _severity_color('medium') if a.classification == 'public'
+                else _severity_color('low') }}">
+        {{ a.classification }}
+      </span></td>
       <td>{{ a.without_token_status }}</td>
       <td>{{ a.with_token_status }}</td>
     </tr>
@@ -288,7 +296,8 @@ MARKDOWN_TEMPLATE = """\
 {% if auth_results %}
 | Endpoint | Classification | Without Token | With Token |
 |----------|---------------|---------------|------------|
-{% for a in auth_results %}| `{{- a.endpoint -}}` | **{{ a.classification }}** | {{ a.without_token_status }} | {{ a.with_token_status }} |
+{% for a in auth_results %}
+| `{{- a.endpoint -}}` | **{{ a.classification }}** | {{ a.without_token_status }} | {{ a.with_token_status }} |
 {% endfor %}
 {% else %}
 *No auth analysis results. Run `gqlhunter auth` first.*

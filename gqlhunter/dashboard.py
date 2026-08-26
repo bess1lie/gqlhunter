@@ -197,6 +197,7 @@ INDEX_HTML = """\
     font-size: .75em;
     font-weight: 700;
   }
+  .badge-risk { background: #dc3545; }
   .empty { color: #6c757d; font-style: italic; }
   .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #dee2e6; font-size: .75em; color: #6c757d; }
 </style>
@@ -224,6 +225,7 @@ INDEX_HTML = """\
 fetch('/api/runs').then(function(r) { return r.json(); }).then(function(runs) {
   var tbody = document.getElementById('runs');
   runs.forEach(function(run) {
+    var riskBadge = run.risk_count > 0 ? '<span class="badge badge-risk">' + run.risk_count + '</span>' : '0';
     var tr = document.createElement('tr');
     tr.innerHTML = '<td><a href="/report/' + run.id + '">#' + run.id + '</a></td>' +
       '<td><code>' + run.endpoint + '</code></td>' +
@@ -231,7 +233,7 @@ fetch('/api/runs').then(function(r) { return r.json(); }).then(function(runs) {
       '<td>' + (run.finished_at || '—') + '</td>' +
       '<td>' + run.endpoint_count + '</td>' +
       '<td>' + run.operation_count + '</td>' +
-      '<td>' + (run.risk_count > 0 ? '<span class="badge" style="background:#dc3545">' + run.risk_count + '</span>' : '0') + '</td>';
+      '<td>' + riskBadge + '</td>';
     tbody.appendChild(tr);
   });
 });

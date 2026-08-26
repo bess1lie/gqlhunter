@@ -12,7 +12,7 @@ class HttpClient:
     timeout: float = 10.0
     max_retries: int = 2
     rate_per_second: float = 10.0
-    headers: dict[str, str] = field(default_factory=lambda: {"User-Agent": "gqlhunter/0.2.0"})
+    headers: dict[str, str] = field(default_factory=lambda: {"User-Agent": "gqlhunter/0.2.1"})
     _client: httpx.AsyncClient | None = field(default=None, repr=False)
     _sem: asyncio.Semaphore | None = field(default=None, repr=False)
     _last_request: float = field(default=0.0, repr=False)

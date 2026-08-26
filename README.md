@@ -1,85 +1,117 @@
-# 🚀 gqlhunter — GraphQL Recon & Analysis
+<p align="center">
+  <img src="social-preview.png" alt="gqlhunter" width="720">
+</p>
 
-[![PyPI version](https://img.shields.io/pypi/v/gqlhunter?color=blue&style=flat-square)](https://pypi.org/project/gqlhunter/)
-[![Python version](https://img.shields.io/pypi/pyversions/gqlhunter?style=flat-square)](https://pypi.org/project/gqlhunter/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-[![Build Status](https://img.shields.io/github/actions/workflow/status/bess1lie/gqlhunter/ci.yml?branch=main&style=flat-square)](https://github.com/bess1lie/gqlhunter/actions)
-[![Code Coverage](https://img.shields.io/badge/coverage-195%20tests-brightgreen?style=flat-square)](https://github.com/bess1lie/gqlhunter)
-[![Style: Black](https://img.shields.io/badge/style-black-000000?style=flat-square)](https://github.com/psf/black)
-[![Type: Mypy](https://img.shields.io/badge/types-mypy-blue?style=flat-square)](http://mypy-lang.org/)
-[![Security: Bandit](https://img.shields.io/badge/security-bandit-yellow?style=flat-square)](https://github.com/PyCQA/bandit)
-[![Stars](https://img.shields.io/github/stars/bess1lie/gqlhunter?style=flat-square)](https://github.com/bess1lie/gqlhunter/stargazers)
-[![Issues](https://img.shields.io/github/issues/bess1lie/gqlhunter?style=flat-square)](https://github.com/bess1lie/gqlhunter/issues)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](https://github.com/bess1lie/gqlhunter/pulls)
+<p align="center">
+  <b>GraphQL recon & analysis CLI — find endpoints, dump schema, flag risky fields.</b><br>
+  <sub>detection-only · scope-aware · bug-bounty ready</sub>
+</p>
 
-**GraphQL recon & analysis CLI for bug bounty programs.**
+<p align="center">
+  <a href="https://pypi.org/project/gqlhunter/"><img src="https://img.shields.io/pypi/v/gqlhunter?color=58a6ff&label=PyPI&style=flat-square" alt="PyPI"></a>
+  <a href="https://pypi.org/project/gqlhunter/"><img src="https://img.shields.io/pypi/pyversions/gqlhunter?style=flat-square" alt="Python"></a>
+  <a href="https://github.com/bess1lie/gqlhunter/actions"><img src="https://img.shields.io/github/actions/workflow/status/bess1lie/gqlhunter/ci.yml?branch=main&label=CI&style=flat-square" alt="CI"></a>
+  <a href="https://github.com/bess1lie/gqlhunter/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-8b949e?style=flat-square" alt="License"></a>
+  <a href="https://github.com/bess1lie/gqlhunter/stargazers"><img src="https://img.shields.io/github/stars/bess1lie/gqlhunter?style=flat-square" alt="Stars"></a>
+</p>
+
+<p align="center">
+  <a href="https://bess1lie.github.io">🌍 bess1lie.github.io</a> ·
+  <a href="https://github.com/bess1lie/apihunter">🔍 apihunter</a> ·
+  <a href="https://github.com/bess1lie/bounthunt">🎯 bounthunt</a>
+</p>
 
 ---
 
-## 🚀 Demo
+## ⚡ 30-second start
 
 ```bash
-$ gqlhunter discover https://example.com --scope scope.yaml
-╭───────────────── Discovered GraphQL Endpoints ─────────────────╮
-│ URL                                        │ Status           │
-├────────────────────────────────────────────┼──────────────────┤
-│ https://example.com/graphql                │ 200 OK           │
-│ https://example.com/api/graphql            │ 404 Not Found    │
-│ https://example.com/graphiql               │ 200 OK           │
-╰────────────────────────────────────────────┴──────────────────╯
+pip install gqlhunter
+# 1. scope — allowlist for your target (never scan out-of-scope)
+cat > scope.yaml <<'YAML'
+targets: ["https://example.com"]
+allowlist: ["example.com"]
+YAML
 
-$ gqlhunter scan https://example.com/graphql
-╭────────────────────── Scan Summary ──────────────────────╮
-│ Schema: 12 types, 8 queries, 3 mutations                │
-│ Risk findings: 2 high, 1 medium, 3 low                  │
-│ Auth: accessible without token                          │
-╰──────────────────────────────────────────────────────────╯
+# 2. discover + scan + risk in one go
+gqlhunter discover https://example.com --scope scope.yaml
+gqlhunter scan https://example.com/graphql --scope scope.yaml
 
-$ gqlhunter dashboard --db gqlhunter.db
-Dashboard started at http://127.0.0.1:8080
+# 3. report + dashboard
+gqlhunter report --db gqlhunter_*.db --format html -o report.html
+gqlhunter dashboard --db gqlhunter_*.db
+# -> http://127.0.0.1:8080
 ```
 
----
-
-## ❓ Why gqlhunter?
-
-GraphQL APIs expose the entire data model through a single endpoint. Manual testing means copy-pasting introspection queries, reading JSON schemas by hand, and guessing which fields are dangerous.
-
-gqlhunter automates: endpoint discovery, schema introspection, risk classification, IDOR candidate detection, auth analysis, and change tracking.
-
-| Feature | Manual | gqlhunter |
-|---------|--------|-----------|
-| Endpoint discovery | ❌ | ✅ |
-| Introspection | Manual query | ✅ |
-| Risk heuristics | ❌ | ✅ |
-| IDOR candidates | ❌ | ✅ |
-| Auth comparison | Manual | ✅ |
-| Schema diff | ❌ | ✅ |
-| SARIF export | ❌ | ✅ |
+> **Why now:** 46k GraphQL issues found across 1500 APIs in 2024, 10% critical (Escape Tech). Introspection + batching + depth misconfigs are still the top 3.
 
 ---
 
 ## ✨ Features
 
-- **Discovery** — Scans 18 common GraphQL paths
-- **Schema Analysis** — Full introspection with configurable depth
-- **Risk Classification** — Field-name heuristics (delete*, admin*, reset*)
-- **IDOR Detection** — Argument-based candidate detection
-- **Auth Analysis** — Compares queries with and without credentials
-- **Diff Engine** — Schema changes across scan runs
-- **Dashboard** — Built-in web UI with scan history and filters
-- **Export** — JSON (no tokens) and SARIF 2.1.0
-- **Notifications** — Slack, Telegram, webhook templates
+| Feature | What it does | Output |
+|---------|--------------|--------|
+| **Discovery** | 18 common paths + POST fallback | live endpoints |
+| **Introspection** | Configurable depth, handles `REQUIRES_AUTH/FILTERED` | `__schema` |
+| **Risk** | `delete*/admin*/reset*` + IDOR args (`id, email, uuid`) | `critical/high/medium/low` |
+| **Auth** | With vs without token, body-aware (`Unauthorized` in 200) | `public/auth_required/over_permissive` |
+| **Diff** | Schema changes across 2 runs | added/modified/removed |
+| **Variants** | alias, arg-removal, depth | query templates |
+| **Export** | JSON clean + **SARIF 2.1.0** | `gqlhunter.sarif` for Code Scanning |
+| **Notify** | Slack / Telegram / Webhook via Jinja | `notify` |
+| **Dashboard** | SQLite + built-in HTTP UI | `/api/runs` |
 
-## 🛠️ Built With
+---
 
-- **Language:** Python 3.11+
-- **CLI Framework:** Typer
-- **Database:** SQLite
-- **HTTP Client:** httpx
-- **Reports:** Jinja2
-- **Export:** SARIF 2.1.0
-- **Deployment:** Docker
+## 🚀 Demo
+
+<table>
+<tr>
+<td><b>discover</b> + <b>scan</b></td>
+<td><b>report</b> + <b>dashboard</b></td>
+</tr>
+<tr>
+<td>
+
+```bash
+$ gqlhunter discover https://example.com --scope scope.yaml
+╭────────── Discovered ──────────╮
+│ https://example.com/graphql 200 │
+│ https://example.com/graphiql 200 │
+╰──────────────────────────────╯
+
+$ gqlhunter scan https://example.com/graphql --scope scope.yaml
+Introspection: enabled (HTTP 200)
+Stored 18 types, 8 queries, 3 mutations
+Risk findings: 2 high, 1 medium
+```
+
+</td>
+<td>
+<img src="screenshots/dashboard-preview.png" alt="dashboard" width="360"><br>
+<img src="screenshots/report-preview.png" alt="report" width="360">
+</td>
+</tr>
+</table>
+
+---
+
+## 📖 Commands
+
+| Command | Purpose | Example |
+|---------|---------|---------|
+| `discover` | Find GraphQL endpoints | `gqlhunter discover https://example.com --scope scope.yaml` |
+| `scan` | Introspection + risk (single endpoint) | `gqlhunter scan https://example.com/graphql --scope scope.yaml --max-depth 5` |
+| `batch` | Multi-target from `scope.yaml` | `gqlhunter batch scope.yaml --db batch.db` |
+| `auth` | Token vs anon comparison | `gqlhunter auth https://example.com/graphql --scope scope.yaml --auth-header "Bearer x" --db scan.db` |
+| `variants` | Query variant generation | `gqlhunter variants --db scan.db --strategy combinations` |
+| `report` | HTML / Markdown | `gqlhunter report --db scan.db -o report.html` |
+| `export` | JSON + SARIF | `gqlhunter export --db scan.db --output out/ --sarif` |
+| `diff` | Last 2 runs diff | `gqlhunter diff --db batch.db` |
+| `notify` | Slack/TG/webhook | `gqlhunter notify slack --db scan.db --webhook-url https://hooks.slack.com/...` |
+| `dashboard` | Web UI | `gqlhunter dashboard --db scan.db` |
+
+Full docs: [`docs/scope.md`](docs/scope.md) · [`docs/examples.md`](docs/examples.md) · [`docs/notifications.md`](docs/notifications.md)
 
 ---
 
@@ -87,59 +119,33 @@ gqlhunter automates: endpoint discovery, schema introspection, risk classificati
 
 ```mermaid
 flowchart LR
-    T[Target URL] --> D[Endpoint Discovery]
+    T[Target] --> D[Discovery 18 paths + POST]
     D --> I[Introspection]
-    I --> P[Schema Parser]
-    P --> A[Risk Analyzer]
-    P --> Q[Query Generator]
+    I --> P[Parser]
+    P --> A[Risk IDOR+BOLA]
+    P --> Q[Query Builder]
     P --> U[Auth Analyzer]
     A --> DB[(SQLite)]
     Q --> DB
     U --> DB
-    DB --> R[Report]
+    DB --> R[Report HTML/MD]
+    DB --> E[Export SARIF]
     DB --> V[Dashboard]
-    DB --> E[Export]
-    DB --> N[Diff / Notify]
+    DB --> N[Diff/Notify]
 ```
+
+**Stack:** Python 3.11+ · Typer · httpx (+sse) · SQLite (WAL) · Jinja2 · Docker
 
 ---
 
-## ⚡ Quick Start
+## 🛡️ Philosophy
 
-```bash
-# From source
-git clone https://github.com/bess1lie/gqlhunter.git
-cd gqlhunter
-pip install .
-
-# Or Docker
-docker build -t gqlhunter .
-docker run --rm -v .:/app gqlhunter --help
-```
-
-### Full scan
-
-```bash
-gqlhunter scan https://example.com/graphql --scope scope.yaml
-gqlhunter scan https://example.com/graphql --max-depth 5
-```
-
----
-
-## 📖 Commands
-
-| Command | Purpose |
-|---------|---------|
-| `discover` | Find GraphQL endpoints |
-| `scan` | Introspection + analysis + risk classification |
-| `auth` | Compare authenticated vs anonymous responses |
-| `variants` | Generate query variants |
-| `report` | HTML or Markdown report |
-| `export` | JSON or SARIF export |
-| `diff` | Schema comparison across runs |
-| `notify` | Slack / Telegram / Webhook |
-| `dashboard` | Launch web dashboard |
-| `batch` | Multi-target scan |
+| | |
+|---|---|
+| 🔍 | **Detection only** — never payloads, never exploitation |
+| 🛡️ | **Scope-aware** — every request gated by `scope.yaml` |
+| 📂 | **Open formats** — SQLite, HTML, SARIF 2.1.0 |
+| 🧪 | **202 tests** · ruff · mypy · bandit in CI |
 
 ---
 
@@ -147,30 +153,49 @@ gqlhunter scan https://example.com/graphql --max-depth 5
 
 | Feature | Status |
 |---------|--------|
-| Endpoint discovery | ✅ |
-| Schema introspection | ✅ |
-| Risk classification | ✅ |
-| Auth analysis | ✅ |
-| Schema diff | ✅ |
-| Dashboard | ✅ |
-| Batch diff over N runs | 🚧 |
-| WebSocket subscription tester | 🔮 |
-| VS Code extension | 🔮 |
+| Discovery (18 paths + POST) | ✅ |
+| Introspection + risk + IDOR | ✅ |
+| Auth body-aware (200+errors) | ✅ |
+| Dashboard + diff + SARIF | ✅ |
+| Batching amplification tester | 🚧 next |
+| Depth/Complexity DoS tester | 🚧 |
+| Clairvoyance (introspection off) | 🔮 |
+| WebSocket subscriptions | 🔮 |
+
+---
+
+## ❓ FAQ
+
+**Does it exploit?** No. It discovers and classifies. Variant queries include `# DO NOT AUTO-RUN` warning.
+
+**Introspection disabled?** Marked `FILTERED/DISABLED`. Next: Clairvoyance-lite via `Did you mean ...?` reconstruction.
+
+**Scope required?** Yes. `scope.yaml` with `targets`/`allowlist` is mandatory for `discover/scan/batch`.
+
+**SARIF upload?** `gqlhunter.sarif` → GitHub Code Scanning. Version synced from `__version__`.
 
 ---
 
 ## 🤝 Contributing
 
-Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
+```bash
+git clone https://github.com/bess1lie/gqlhunter.git
+cd gqlhunter
+pip install -e ".[dev]"
+pytest -q  # 202 tests
+ruff check gqlhunter/ && ruff format --check gqlhunter/
+```
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) if present, else open an issue.
 
 ## 📄 License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [`LICENSE`](LICENSE).
 
 ---
 
 <p align="center">
-  <a href="https://github.com/bess1lie/apihunter">🔍 apihunter</a> ·
-  <a href="https://github.com/bess1lie/bounthunt">🎯 bounthunt</a> ·
-  <a href="https://bess1lie.github.io">🌍 bess1lie.github.io</a>
+  <sub>built in Almaty · <a href="https://github.com/bess1lie">bess1lie</a> · detection-first security tooling</sub>
 </p>
+
+[![Star History](https://api.star-history.com/svg?repos=bess1lie/gqlhunter&type=Date)](https://star-history.com/#bess1lie/gqlhunter&Date)

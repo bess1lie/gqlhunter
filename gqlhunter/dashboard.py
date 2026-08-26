@@ -167,16 +167,36 @@ INDEX_HTML = """\
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gqlhunter Dashboard</title>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 20px; background: #f8f9fa; color: #212529; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f8f9fa;
+    color: #212529;
+  }
   .container { max-width: 960px; margin: 0 auto; }
   h1 { color: #212529; }
-  table { width: 100%; border-collapse: collapse; margin: 16px 0; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.1);
+  }
   th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #dee2e6; }
   th { background: #e9ecef; font-weight: 600; }
   tr:hover { background: #f1f3f5; }
   a { color: #0d6efd; text-decoration: none; }
   a:hover { text-decoration: underline; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; color: #fff; font-size: .75em; font-weight: 700; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: #fff;
+    font-size: .75em;
+    font-weight: 700;
+  }
   .empty { color: #6c757d; font-style: italic; }
   .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #dee2e6; font-size: .75em; color: #6c757d; }
 </style>
@@ -186,7 +206,16 @@ INDEX_HTML = """\
 <h1>gqlhunter Dashboard</h1>
 <p>Scan runs overview. Click a run ID to view the full report.</p>
 <table>
-  <thead><tr><th>Run ID</th><th>Endpoint</th><th>Started</th><th>Finished</th><th>Endpoints</th><th>Ops</th><th>Risks</th></tr></thead>
+  <thead>
+  <tr>
+    <th>Run ID</th>
+    <th>Endpoint</th>
+    <th>Started</th>
+    <th>Finished</th>
+    <th>Endpoints</th>
+    <th>Ops</th>
+    <th>Risks</th>
+  </tr></thead>
   <tbody id="runs"></tbody>
 </table>
 <div class="footer">gqlhunter dashboard</div>

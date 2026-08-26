@@ -8,11 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/gqlhunter/"><img src="https://img.shields.io/pypi/v/gqlhunter?color=58a6ff&label=PyPI&style=flat-square" alt="PyPI"></a>
-  <a href="https://pypi.org/project/gqlhunter/"><img src="https://img.shields.io/pypi/pyversions/gqlhunter?style=flat-square" alt="Python"></a>
-  <a href="https://github.com/bess1lie/gqlhunter/actions"><img src="https://img.shields.io/github/actions/workflow/status/bess1lie/gqlhunter/ci.yml?branch=main&label=CI&style=flat-square" alt="CI"></a>
-  <a href="https://github.com/bess1lie/gqlhunter/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-8b949e?style=flat-square" alt="License"></a>
-  <a href="https://github.com/bess1lie/gqlhunter/stargazers"><img src="https://img.shields.io/github/stars/bess1lie/gqlhunter?style=flat-square" alt="Stars"></a>
+  <a href="https://github.com/bess1lie/gqlhunter/actions"><img src="https://img.shields.io/github/actions/workflow/status/bess1lie/gqlhunter/ci.yml?branch=main&style=plastic" alt="CI"></a>
+  <a href="https://github.com/bess1lie/gqlhunter/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-8b949e?style=plastic" alt="License"></a>
+  <a href="https://github.com/bess1lie/gqlhunter/stargazers"><img src="https://img.shields.io/github/stars/bess1lie/gqlhunter?style=plastic" alt="Stars"></a>
 </p>
 
 <p align="center">
@@ -145,7 +143,7 @@ flowchart LR
 | 🔍 | **Detection only** — never payloads, never exploitation |
 | 🛡️ | **Scope-aware** — every request gated by `scope.yaml` |
 | 📂 | **Open formats** — SQLite, HTML, SARIF 2.1.0 |
-| 🧪 | **202 tests** · ruff · mypy · bandit in CI |
+| 🧪 | **202 tests** in CI |
 
 ---
 

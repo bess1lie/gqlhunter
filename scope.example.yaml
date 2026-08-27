@@ -1,14 +1,11 @@
-# gqlhunter scope file — copy to scope.yaml and edit with your endpoints.
+# Bountyhunt scope file — copy to scope.yaml and edit with your domains.
 #   cp scope.example.yaml scope.yaml
 #
-# See docs/scope.md for the full format and matching rules.
+# See docs/scope.md for wildcard semantics and can_scan vs is_in_scope.
 
-targets:
+allow:
   - "*.example.com"
-  - "!admin.example.com"
-
-allowlist:
-  - "*.example.com"
+  - "api.example.org"
 
 deny:
-  - "staging.example.com"
+  - "admin.example.com"

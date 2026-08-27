@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/bess1lie/gqlhunter/actions"><img src="https://img.shields.io/github/actions/workflow/status/bess1lie/gqlhunter/ci.yml?branch=main&style=plastic" alt="CI"></a>
+  <a href="https://pypi.org/project/gqlhunter/"><img src="https://img.shields.io/badge/PyPI-gqlhunter-3776AB?style=plastic&logo=pypi&logoColor=white" alt="PyPI"></a>
   <a href="https://github.com/bess1lie/gqlhunter/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-8b949e?style=plastic" alt="License"></a>
   <a href="https://github.com/bess1lie/gqlhunter/stargazers"><img src="https://img.shields.io/github/stars/bess1lie/gqlhunter?style=plastic" alt="Stars"></a>
 </p>
@@ -21,10 +22,26 @@
 
 ---
 
+## 📦 Installation
+
+```bash
+# From PyPI (recommended) — detection-only, scope-aware
+pip install gqlhunter
+gqlhunter --help
+
+# Isolated with pipx (recommended for tools)
+pipx install gqlhunter
+
+# From source (latest dev)
+git clone https://github.com/bess1lie/gqlhunter.git
+cd gqlhunter
+pip install -e ".[dev]"
+```
+
 ## ⚡ 30-second start
 
 ```bash
-pip install gqlhunter
+pip install gqlhunter   # or pipx install gqlhunter
 # 1. scope — allowlist for your target (never scan out-of-scope)
 cat > scope.yaml <<'YAML'
 targets: ["https://example.com"]
@@ -182,6 +199,7 @@ cd gqlhunter
 pip install -e ".[dev]"
 pytest -q  # 202 tests
 ruff check gqlhunter/ && ruff format --check gqlhunter/
+pip install gqlhunter  # try published package smoke test
 ```
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) if present, else open an issue.

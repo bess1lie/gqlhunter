@@ -25,12 +25,16 @@
 ## 📦 Installation
 
 ```bash
-# From PyPI (recommended) — detection-only, scope-aware
-pip install gqlhunter
-gqlhunter --help
-
-# Isolated with pipx (recommended for tools)
+# Isolated with pipx — recommended for tools (fixes PEP 668 externally-managed-environment on Arch/Debian)
 pipx install gqlhunter
+gqlhunter --version  # v0.3.0
+
+# Or inside venv
+python -m venv .venv && source .venv/bin/activate
+pip install gqlhunter
+
+# Force system-wide (not recommended, breaks PEP 668 guard)
+pip install --break-system-packages gqlhunter
 
 # From source (latest dev)
 git clone https://github.com/bess1lie/gqlhunter.git
@@ -38,15 +42,19 @@ cd gqlhunter
 pip install -e ".[dev]"
 ```
 
+> Arch/Debian/Kali: `pip install` without venv fails with `externally-managed-environment` — use `pipx` as above.
+
 ## ⚡ 30-second start
 
 ```bash
-pip install gqlhunter   # or pipx install gqlhunter
-# 1. scope — allowlist for your target (never scan out-of-scope)
+pipx install gqlhunter   # or: pip install gqlhunter inside venv
+# 1. scope — every request gated by allowlist (see scope.example.yaml)
 cat > scope.yaml <<'YAML'
-targets: ["https://example.com"]
-allowlist: ["example.com"]
+targets:
+  - "example.com"
+  - "*.example.com"
 YAML
+# or: cp scope.example.yaml scope.yaml && edit
 
 # 2. discover + scan + risk in one go
 gqlhunter discover https://example.com --scope scope.yaml

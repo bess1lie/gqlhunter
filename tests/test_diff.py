@@ -54,10 +54,13 @@ class TestRemoved:
 class TestModified:
     def test_args_changed(self) -> None:
         old = [_op(type_="mutation", name="updateUser", args=[{"name": "id", "type": "ID"}])]
-        new = [_op(
-            type_="mutation", name="updateUser",
-            args=[{"name": "id", "type": "ID"}, {"name": "role", "type": "String"}],
-        )]
+        new = [
+            _op(
+                type_="mutation",
+                name="updateUser",
+                args=[{"name": "id", "type": "ID"}, {"name": "role", "type": "String"}],
+            )
+        ]
         result = diff_operations(old, new)
         assert len(result) == 1
         assert result[0]["change"] == "modified"
@@ -73,11 +76,13 @@ class TestModified:
 
     def test_args_and_return_changed(self) -> None:
         old = [_op(name="users", args=[{"name": "limit", "type": "Int"}], return_type="String")]
-        new = [_op(
-            name="users",
-            args=[{"name": "limit", "type": "Int"}, {"name": "offset", "type": "Int"}],
-            return_type="[User]",
-        )]
+        new = [
+            _op(
+                name="users",
+                args=[{"name": "limit", "type": "Int"}, {"name": "offset", "type": "Int"}],
+                return_type="[User]",
+            )
+        ]
         result = diff_operations(old, new)
         assert len(result) == 1
         assert "args changed" in result[0]["detail"]
@@ -91,6 +96,7 @@ class TestFalsePositiveGuard:
         new = [_op(type_="mutation", name="updateUser", args=[{"name": "id", "type": "ID"}])]
         result = diff_operations(old, new)
         assert len(result) == 0
+
 
 class TestNoChanges:
     def test_identical_ops(self) -> None:
@@ -112,7 +118,8 @@ class TestSortOrder:
         new = [
             _op(name="added_op"),
             _op(
-                type_="mutation", name="modified_op",
+                type_="mutation",
+                name="modified_op",
                 args=[{"name": "id", "type": "ID"}, {"name": "x", "type": "String"}],
             ),
         ]

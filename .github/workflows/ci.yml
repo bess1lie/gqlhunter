@@ -18,5 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - run: pip install --upgrade pip
       - run: pip install -e ".[dev]"
-      - run: pytest --tb=short -q --deselect tests/test_discovery.py::TestDiscovery::test_ignores_connection_errors
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest --tb=short -q --cov=gqlhunter --cov-report=term-missing --cov-fail-under=70

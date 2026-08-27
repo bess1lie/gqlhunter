@@ -2,5 +2,6 @@ services:
   gqlhunter:
     build: .
     volumes:
-      - .:/app
-    entrypoint: ["gqlhunter"]
+      - ./scope.yaml:/app/scope.yaml:ro
+      - ./reports:/app/reports
+    command: ["scan", "https://example.com/graphql", "--scope", "scope.yaml"]

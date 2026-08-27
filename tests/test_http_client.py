@@ -35,9 +35,7 @@ async def test_retries_on_timeout() -> None:
 @pytest.mark.anyio
 async def test_raises_after_all_retries_fail() -> None:
     async with HttpClient(timeout=5.0, max_retries=2) as client:
-        client._client.request = AsyncMock(
-            side_effect=httpx.TimeoutException("always timeout")
-        )
+        client._client.request = AsyncMock(side_effect=httpx.TimeoutException("always timeout"))
         with pytest.raises(RuntimeError, match="failed after 2 retries"):
             await client.get("https://example.com/graphql")
         assert client._client.request.call_count == 3
@@ -47,9 +45,7 @@ async def test_raises_after_all_retries_fail() -> None:
 async def test_connect_error_retries() -> None:
     async with HttpClient(timeout=5.0, max_retries=1) as client:
         ok_resp = httpx.Response(200)
-        client._client.request = AsyncMock(
-            side_effect=[httpx.ConnectError("refused"), ok_resp]
-        )
+        client._client.request = AsyncMock(side_effect=[httpx.ConnectError("refused"), ok_resp])
         resp = await client.get("https://example.com/graphql")
         assert resp.status_code == 200
         assert client._client.request.call_count == 2

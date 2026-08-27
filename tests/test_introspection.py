@@ -96,8 +96,6 @@ async def test_not_graphql_when_no_schema() -> None:
 @pytest.mark.anyio
 async def test_connection_error_returns_blocked() -> None:
     async with HttpClient(timeout=5.0) as client:
-        client._client.request = AsyncMock(
-            side_effect=httpx.ConnectError("Connection refused")
-        )
+        client._client.request = AsyncMock(side_effect=httpx.ConnectError("Connection refused"))
         result = await run_introspection("https://example.com/graphql", client)
         assert result.status == IntrospectionStatus.BLOCKED

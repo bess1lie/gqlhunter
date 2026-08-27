@@ -13,6 +13,7 @@ RUNNER = CliRunner()
 
 def _seed_db(db_path: Path) -> int:
     from gqlhunter.core.db import Database
+
     db = Database(db_path)
     db.initialize()
     run_id = db.create_scan_run("https://api.example.com/graphql")
@@ -20,8 +21,13 @@ def _seed_db(db_path: Path) -> int:
     db.insert_schema_type(ep_id, "User", "OBJECT", "User type", run_id)
     db.insert_schema_type(ep_id, "Query", "OBJECT", None, run_id)
     db.insert_operation(
-        ep_id, "query", "users",
-        '[{"name": "id", "type": "ID"}]', "[User]", "List users", run_id,
+        ep_id,
+        "query",
+        "users",
+        '[{"name": "id", "type": "ID"}]',
+        "[User]",
+        "List users",
+        run_id,
     )
     db.insert_operation(ep_id, "query", "me", None, "User", "Current user", run_id)
     db.finish_scan_run(run_id)
@@ -34,9 +40,14 @@ class TestVariantsCli:
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "test.db"
             _seed_db(db_path)
-            result = RUNNER.invoke(app, [
-                "variants", "--db", str(db_path),
-            ])
+            result = RUNNER.invoke(
+                app,
+                [
+                    "variants",
+                    "--db",
+                    str(db_path),
+                ],
+            )
             assert result.exit_code == 0, result.output
             data = json.loads(result.output)
             assert len(data) > 0
@@ -46,9 +57,16 @@ class TestVariantsCli:
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "test.db"
             _seed_db(db_path)
-            result = RUNNER.invoke(app, [
-                "variants", "--db", str(db_path), "--strategy", "combinations",
-            ])
+            result = RUNNER.invoke(
+                app,
+                [
+                    "variants",
+                    "--db",
+                    str(db_path),
+                    "--strategy",
+                    "combinations",
+                ],
+            )
             assert result.exit_code == 0, result.output
             data = json.loads(result.output)
             types = {d["variant_type"] for d in data}
@@ -60,9 +78,16 @@ class TestVariantsCli:
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "test.db"
             _seed_db(db_path)
-            result = RUNNER.invoke(app, [
-                "variants", "--db", str(db_path), "--strategy", "random",
-            ])
+            result = RUNNER.invoke(
+                app,
+                [
+                    "variants",
+                    "--db",
+                    str(db_path),
+                    "--strategy",
+                    "random",
+                ],
+            )
             assert result.exit_code == 0, result.output
             data = json.loads(result.output)
             assert len(data) > 0
@@ -72,9 +97,16 @@ class TestVariantsCli:
             db_path = Path(tmp) / "test.db"
             out_path = Path(tmp) / "variants.json"
             _seed_db(db_path)
-            result = RUNNER.invoke(app, [
-                "variants", "--db", str(db_path), "--output", str(out_path),
-            ])
+            result = RUNNER.invoke(
+                app,
+                [
+                    "variants",
+                    "--db",
+                    str(db_path),
+                    "--output",
+                    str(out_path),
+                ],
+            )
             assert result.exit_code == 0, result.output
             assert out_path.exists()
             data = json.loads(out_path.read_text())
@@ -84,21 +116,34 @@ class TestVariantsCli:
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "test.db"
             _seed_db(db_path)
-            result = RUNNER.invoke(app, [
-                "variants", "--db", str(db_path), "--strategy", "invalid",
-            ])
+            result = RUNNER.invoke(
+                app,
+                [
+                    "variants",
+                    "--db",
+                    str(db_path),
+                    "--strategy",
+                    "invalid",
+                ],
+            )
             assert result.exit_code != 0
 
     def test_variants_no_db_errors(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "empty.db"
             from gqlhunter.core.db import Database
+
             db = Database(db_path)
             db.initialize()
             db.close()
-            result = RUNNER.invoke(app, [
-                "variants", "--db", str(db_path),
-            ])
+            result = RUNNER.invoke(
+                app,
+                [
+                    "variants",
+                    "--db",
+                    str(db_path),
+                ],
+            )
             assert result.exit_code != 0
             assert "No scan runs" in result.output
 
@@ -106,9 +151,16 @@ class TestVariantsCli:
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "test.db"
             run_id = _seed_db(db_path)
-            result = RUNNER.invoke(app, [
-                "variants", "--db", str(db_path), "--run-id", str(run_id),
-            ])
+            result = RUNNER.invoke(
+                app,
+                [
+                    "variants",
+                    "--db",
+                    str(db_path),
+                    "--run-id",
+                    str(run_id),
+                ],
+            )
             assert result.exit_code == 0, result.output
             data = json.loads(result.output)
             assert len(data) > 0
@@ -117,14 +169,26 @@ class TestVariantsCli:
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "test.db"
             _seed_db(db_path)
-            result = RUNNER.invoke(app, [
-                "variants", "--db", str(db_path), "--compact",
-            ])
+            result = RUNNER.invoke(
+                app,
+                [
+                    "variants",
+                    "--db",
+                    str(db_path),
+                    "--compact",
+                ],
+            )
             assert result.exit_code == 0, result.output
             compact = result.output
-            result2 = RUNNER.invoke(app, [
-                "variants", "--db", str(db_path), "--pretty",
-            ])
+            result2 = RUNNER.invoke(
+                app,
+                [
+                    "variants",
+                    "--db",
+                    str(db_path),
+                    "--pretty",
+                ],
+            )
             pretty = result2.output
             assert len(compact) < len(pretty)
 
@@ -132,13 +196,19 @@ class TestVariantsCli:
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "test.db"
             from gqlhunter.core.db import Database
+
             db = Database(db_path)
             db.initialize()
             run_id = db.create_scan_run("https://api.example.com/graphql")
             db.finish_scan_run(run_id)
             db.close()
-            result = RUNNER.invoke(app, [
-                "variants", "--db", str(db_path),
-            ])
+            result = RUNNER.invoke(
+                app,
+                [
+                    "variants",
+                    "--db",
+                    str(db_path),
+                ],
+            )
             assert result.exit_code != 0
             assert "No operations" in result.output

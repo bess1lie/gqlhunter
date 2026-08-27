@@ -18,23 +18,30 @@ def _seed_db(db_path: Path) -> tuple[Database, int]:
     db.insert_schema_type(ep_id, "User", "OBJECT", "User type", run_id)
     db.insert_schema_type(ep_id, "Query", "OBJECT", None, run_id)
     db.insert_operation(
-        ep_id, "query", "users",
-        '[{"name": "id", "type": "ID"}]', "[User]", "List users", run_id,
+        ep_id,
+        "query",
+        "users",
+        '[{"name": "id", "type": "ID"}]',
+        "[User]",
+        "List users",
+        run_id,
     )
     db.insert_operation(ep_id, "query", "me", None, "User", "Current user", run_id)
     db.insert_operation(
-        ep_id, "mutation", "updateUser",
+        ep_id,
+        "mutation",
+        "updateUser",
         '[{"name": "id", "type": "ID"}, {"name": "email", "type": "String"}]',
-        "Boolean", None, run_id,
+        "Boolean",
+        None,
+        run_id,
     )
     db.finish_scan_run(run_id)
     return db, run_id
 
 
 def _run_dict(db: Database, run_id: int) -> dict:
-    return dict(db.connect().execute(
-        "SELECT * FROM scan_runs WHERE id = ?", (run_id,)
-    ).fetchone())
+    return dict(db.connect().execute("SELECT * FROM scan_runs WHERE id = ?", (run_id,)).fetchone())
 
 
 class TestCollectExportData:
@@ -44,7 +51,14 @@ class TestCollectExportData:
             db, run_id = _seed_db(db_path)
             run = _run_dict(db, run_id)
             data = _collect_export_data(db, run)
-            assert set(data.keys()) == {"run", "endpoints", "operations", "schema_types", "auth_results", "risk_findings"}
+            assert set(data.keys()) == {
+                "run",
+                "endpoints",
+                "operations",
+                "schema_types",
+                "auth_results",
+                "risk_findings",
+            }
             db.close()
 
     def test_run_metadata(self) -> None:
@@ -111,9 +125,7 @@ class TestExportCommand:
             db, _ = _seed_db(db_path)
             db.close()
             output_dir = Path(tmp) / "out"
-            result = RUNNER.invoke(
-                app, ["export", "--db", str(db_path), "--output", str(output_dir)]
-            )
+            result = RUNNER.invoke(app, ["export", "--db", str(db_path), "--output", str(output_dir)])
             assert result.exit_code == 0
             assert output_dir.joinpath("endpoints.json").exists()
             assert output_dir.joinpath("operations.json").exists()
@@ -128,22 +140,16 @@ class TestExportCommand:
             db, _ = _seed_db(db_path)
             db.close()
             output_dir = Path(tmp) / "out"
-            RUNNER.invoke(
-                app, ["export", "--db", str(db_path), "--output", str(output_dir)]
-            )
+            RUNNER.invoke(app, ["export", "--db", str(db_path), "--output", str(output_dir)])
             run = json.loads(output_dir.joinpath("run.json").read_text())
             assert run["endpoint"] == "https://api.example.com/graphql"
-            endpoints = json.loads(
-                output_dir.joinpath("endpoints.json").read_text()
-            )
+            endpoints = json.loads(output_dir.joinpath("endpoints.json").read_text())
             assert isinstance(endpoints, list)
             assert endpoints[0]["url"] == "https://api.example.com/graphql"
             ops = json.loads(output_dir.joinpath("operations.json").read_text())
             assert isinstance(ops, list)
             assert len(ops) == 3
-            types = json.loads(
-                output_dir.joinpath("schema_types.json").read_text()
-            )
+            types = json.loads(output_dir.joinpath("schema_types.json").read_text())
             assert isinstance(types, list)
             assert len(types) == 2
 
@@ -202,9 +208,7 @@ class TestExportCommand:
             db.initialize()
             db.close()
             output_dir = Path(tmp) / "out"
-            result = RUNNER.invoke(
-                app, ["export", "--db", str(db_path), "--output", str(output_dir)]
-            )
+            result = RUNNER.invoke(app, ["export", "--db", str(db_path), "--output", str(output_dir)])
             assert result.exit_code != 0
             assert "No scan runs found" in result.output
 
@@ -216,12 +220,12 @@ class TestExportCommand:
             db, _ = _seed_db(db_path)
             db.close()
             output_dir = Path(tmp) / "out"
-            RUNNER.invoke(
-                app, ["export", "--db", str(db_path), "--output", str(output_dir)]
-            )
+            RUNNER.invoke(app, ["export", "--db", str(db_path), "--output", str(output_dir)])
             for fname in (
-                "run.json", "endpoints.json",
-                "operations.json", "schema_types.json",
+                "run.json",
+                "endpoints.json",
+                "operations.json",
+                "schema_types.json",
                 "auth_results.json",
             ):
                 content = output_dir.joinpath(fname).read_text().lower()

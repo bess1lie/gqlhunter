@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 
-from gqlhunter.generator.query_builder import build_as_json, build_query
 from gqlhunter.schema.parser import ArgType, Field, FieldArg, SchemaType
 from gqlhunter.variants.variant_engine import (
     Variant,
@@ -160,6 +159,7 @@ class TestVariantsToJson:
 
 def test_variant_engine_makes_zero_network_calls() -> None:
     from unittest.mock import MagicMock
+
     mock = MagicMock()
     result = generate_variants([QUERY_OP], TYPES, strategy="single")
     assert len(result) >= 1

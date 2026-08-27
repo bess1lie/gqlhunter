@@ -35,9 +35,7 @@ async def test_includes_extra_paths() -> None:
     scope = Scope(targets=["example.com"])
     async with HttpClient(timeout=5.0) as client:
         client._client.request = AsyncMock(return_value=httpx.Response(200))
-        results = await discover_endpoints(
-            "https://example.com", scope, client, extra_paths=["/custom/graphql"]
-        )
+        results = await discover_endpoints("https://example.com", scope, client, extra_paths=["/custom/graphql"])
     assert any(r.url == "https://example.com/custom/graphql" for r in results)
 
 
@@ -45,8 +43,6 @@ async def test_includes_extra_paths() -> None:
 async def test_ignores_connection_errors() -> None:
     scope = Scope(targets=["example.com"])
     async with HttpClient(timeout=5.0) as client:
-        client._client.request = AsyncMock(
-            side_effect=httpx.ConnectError("Connection refused")
-        )
+        client._client.request = AsyncMock(side_effect=httpx.ConnectError("Connection refused"))
         results = await discover_endpoints("https://example.com", scope, client)
     assert results == []

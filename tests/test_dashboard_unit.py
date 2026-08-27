@@ -4,11 +4,12 @@ import json
 import tempfile
 from pathlib import Path
 
-from gqlhunter.dashboard import DashboardHandler, INDEX_HTML
+from gqlhunter.dashboard import INDEX_HTML, DashboardHandler
 
 
 def _seed_db(db_path: Path) -> int:
     from gqlhunter.core.db import Database
+
     db = Database(db_path)
     db.initialize()
     run_id = db.create_scan_run("https://api.example.com/graphql")

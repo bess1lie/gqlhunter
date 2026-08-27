@@ -83,9 +83,7 @@ async def test_custom_payload() -> None:
 @pytest.mark.anyio
 async def test_error_on_first_request() -> None:
     async with HttpClient(timeout=5.0) as client:
-        client._client.request = AsyncMock(
-            side_effect=httpx.ConnectError("Connection refused")
-        )
+        client._client.request = AsyncMock(side_effect=httpx.ConnectError("Connection refused"))
         result = await analyze_auth("https://api.example.com/graphql", "Bearer token", client)
     assert result.classification == AuthClassification.ERROR
 

@@ -85,7 +85,14 @@ class TestHtmlXssGuard:
             scan_run_id=1,
             date="2026-01-01",
             endpoints=[],
-            schema={"query_type": "Query", "mutation_type": None, "subscription_type": None, "total_types": 0, "queries": [], "mutations": []},
+            schema={
+                "query_type": "Query",
+                "mutation_type": None,
+                "subscription_type": None,
+                "total_types": 0,
+                "queries": [],
+                "mutations": [],
+            },
             findings=findings,
         )
         assert 'id="findings-critical"' in html
@@ -130,7 +137,14 @@ class TestHtmlXssGuard:
             scan_run_id=1,
             date="2026-01-01",
             endpoints=[],
-            schema={"query_type": "Query", "mutation_type": None, "subscription_type": None, "total_types": 0, "queries": [], "mutations": []},
+            schema={
+                "query_type": "Query",
+                "mutation_type": None,
+                "subscription_type": None,
+                "total_types": 0,
+                "queries": [],
+                "mutations": [],
+            },
             findings=[],
         )
         assert "No heuristic risk findings" in html

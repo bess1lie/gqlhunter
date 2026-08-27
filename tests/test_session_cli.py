@@ -19,6 +19,7 @@ def _scope_yaml(path: Path) -> None:
 
 def _empty_db(path: Path) -> None:
     from gqlhunter.core.db import Database
+
     db = Database(path)
     db.initialize()
     db.close()
@@ -40,13 +41,21 @@ class TestAuthSessionCli:
             ]
 
             with patch("gqlhunter.core.http_client.HttpClient.request", new=AsyncMock(side_effect=mock_responses)):
-                result = RUNNER.invoke(app, [
-                    "auth", "https://example.com/graphql",
-                    "--scope", str(scope),
-                    "--auth-header", "Bearer test-token",
-                    "--db", str(db),
-                    "--save-session", str(session_out),
-                ])
+                result = RUNNER.invoke(
+                    app,
+                    [
+                        "auth",
+                        "https://example.com/graphql",
+                        "--scope",
+                        str(scope),
+                        "--auth-header",
+                        "Bearer test-token",
+                        "--db",
+                        str(db),
+                        "--save-session",
+                        str(session_out),
+                    ],
+                )
 
             assert result.exit_code == 0, result.output
             assert session_out.exists(), f"files: {list(tmp_path.iterdir())}"
@@ -70,12 +79,19 @@ class TestAuthSessionCli:
             ]
 
             with patch("gqlhunter.core.http_client.HttpClient.request", new=AsyncMock(side_effect=mock_responses)):
-                result = RUNNER.invoke(app, [
-                    "auth", "https://example.com/graphql",
-                    "--scope", str(scope),
-                    "--session", str(session_in),
-                    "--db", str(db),
-                ])
+                result = RUNNER.invoke(
+                    app,
+                    [
+                        "auth",
+                        "https://example.com/graphql",
+                        "--scope",
+                        str(scope),
+                        "--session",
+                        str(session_in),
+                        "--db",
+                        str(db),
+                    ],
+                )
 
             assert result.exit_code == 0, result.output
 
@@ -87,11 +103,17 @@ class TestAuthSessionCli:
             _scope_yaml(scope)
             _empty_db(db)
 
-            result = RUNNER.invoke(app, [
-                "auth", "https://example.com/graphql",
-                "--scope", str(scope),
-                "--db", str(db),
-            ])
+            result = RUNNER.invoke(
+                app,
+                [
+                    "auth",
+                    "https://example.com/graphql",
+                    "--scope",
+                    str(scope),
+                    "--db",
+                    str(db),
+                ],
+            )
 
             assert result.exit_code != 0
 
@@ -105,12 +127,19 @@ class TestAuthSessionCli:
             _empty_db(db)
             session_in.write_text("not json")
 
-            result = RUNNER.invoke(app, [
-                "auth", "https://example.com/graphql",
-                "--scope", str(scope),
-                "--session", str(session_in),
-                "--db", str(db),
-            ])
+            result = RUNNER.invoke(
+                app,
+                [
+                    "auth",
+                    "https://example.com/graphql",
+                    "--scope",
+                    str(scope),
+                    "--session",
+                    str(session_in),
+                    "--db",
+                    str(db),
+                ],
+            )
 
             assert result.exit_code != 0
 
@@ -128,12 +157,19 @@ class TestAuthSessionCli:
             ]
 
             with patch("gqlhunter.core.http_client.HttpClient.request", new=AsyncMock(side_effect=mock_responses)):
-                result = RUNNER.invoke(app, [
-                    "auth", "https://example.com/graphql",
-                    "--scope", str(scope),
-                    "--auth-header", "Bearer test-token",
-                    "--db", str(db),
-                ])
+                result = RUNNER.invoke(
+                    app,
+                    [
+                        "auth",
+                        "https://example.com/graphql",
+                        "--scope",
+                        str(scope),
+                        "--auth-header",
+                        "Bearer test-token",
+                        "--db",
+                        str(db),
+                    ],
+                )
 
             assert result.exit_code == 0, result.output
             session_files = list(tmp_path.glob("*.json"))
@@ -152,11 +188,17 @@ class TestScanSessionCli:
             mock_response = httpx.Response(200, text='{"data": {"__typename": "Query"}}')
 
             with patch("gqlhunter.core.http_client.HttpClient.request", new=AsyncMock(return_value=mock_response)):
-                result = RUNNER.invoke(app, [
-                    "scan", "https://example.com/graphql",
-                    "--scope", str(scope),
-                    "--session", str(session_in),
-                ])
+                result = RUNNER.invoke(
+                    app,
+                    [
+                        "scan",
+                        "https://example.com/graphql",
+                        "--scope",
+                        str(scope),
+                        "--session",
+                        str(session_in),
+                    ],
+                )
 
             assert result.exit_code == 0, result.output
 
@@ -170,12 +212,19 @@ class TestScanSessionCli:
             mock_response = httpx.Response(200, text='{"data": {"__typename": "Query"}}')
 
             with patch("gqlhunter.core.http_client.HttpClient.request", new=AsyncMock(return_value=mock_response)):
-                result = RUNNER.invoke(app, [
-                    "scan", "https://example.com/graphql",
-                    "--scope", str(scope),
-                    "--auth-header", "Bearer scan-token",
-                    "--save-session", str(session_out),
-                ])
+                result = RUNNER.invoke(
+                    app,
+                    [
+                        "scan",
+                        "https://example.com/graphql",
+                        "--scope",
+                        str(scope),
+                        "--auth-header",
+                        "Bearer scan-token",
+                        "--save-session",
+                        str(session_out),
+                    ],
+                )
 
             assert result.exit_code == 0, result.output
             assert session_out.exists()

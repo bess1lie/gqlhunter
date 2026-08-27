@@ -12,6 +12,7 @@ from gqlhunter.dashboard import DashboardHandler
 
 def _seed_db(db_path: Path) -> None:
     from gqlhunter.core.db import Database
+
     db = Database(db_path)
     db.initialize()
     run_id = db.create_scan_run("https://api.example.com/graphql")

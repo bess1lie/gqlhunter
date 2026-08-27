@@ -1,11 +1,21 @@
-# Bountyhunt scope file — copy to scope.yaml and edit with your domains.
+# gqlhunter scope — copy to scope.yaml and edit with your targets.
 #   cp scope.example.yaml scope.yaml
 #
-# See docs/scope.md for wildcard semantics and can_scan vs is_in_scope.
+# See docs/scope.md for wildcard semantics (fnmatch, not suffix).
+# Every network request is gated by Scope.can_scan() before it is sent.
 
-allow:
+# Primary allowlist — host globs to scan. Bare domain + wildcard both needed:
+#   "example.com" matches example.com only
+#   "*.example.com" matches foo.example.com, api.example.com (not bare)
+targets:
+  - "example.com"
   - "*.example.com"
   - "api.example.org"
 
+# Permanent deny (merged with !-prefix in targets)
 deny:
   - "admin.example.com"
+
+# Optional allowlist fallback (used when targets is empty)
+# allowlist:
+#   - "*.example.com"

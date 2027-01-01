@@ -4,7 +4,7 @@
 
 gqlhunter helps application security reviewers inspect authorized GraphQL services and compare schema observations between runs. The CLI keeps results in SQLite and offers reports, exports and a local dashboard.
 
-**Local 1.0.0 candidate** · Latest published release [v0.3.0](https://github.com/bess1lie/gqlhunter/releases/tag/v0.3.0) · Python 3.11+ · [MIT](LICENSE)
+**1.0.0 source on main** · Latest published release [v0.3.0](https://github.com/bess1lie/gqlhunter/releases/tag/v0.3.0) · Python 3.11+ · [MIT](LICENSE)
 
 ## Review the output
 

@@ -78,7 +78,7 @@ means you pass the full endpoint URL to the scope check:
 
 ```python
 scope.is_in_scope("https://api.example.com/graphql")  # True
-scope.is_in_scope("https://evil.com/graphql")          # False
+scope.is_in_scope("https://evil.com/graphql")  # False
 ```
 
 ## How `can_scan` decides

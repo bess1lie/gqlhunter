@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>GQLHunter · Offline</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f8;--sheet:#fff;--ink:#19293c;--muted:#53667b;--rule:#dce3ea;--accent:#295ba4;--green:#087255;--red:#ae4147;--tint:#ebf1fc}
+:root.dark{color-scheme:dark;--bg:#111822;--sheet:#1a2432;--ink:#ebf1fa;--muted:#a7bad0;--rule:#344357;--accent:#94bbff;--green:#65d4ae;--red:#ff999b;--tint:#233854}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main,nav{width:min(1120px,92%);margin:auto}
+header,section,article{background:var(--sheet);border:1px solid var(--rule)}
+header{border-width:0 0 1px}
+nav,.tools,.row,.heading{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+nav{padding:15px 0}
+.brand{font-size:19px;letter-spacing:-.6px;margin-right:auto}
+.brand span{color:var(--accent)}
+button,select{font:inherit;font-size:14px;font-weight:550;color:inherit;background:var(--sheet);border:1px solid var(--rule);border-radius:7px;padding:9px 14px;cursor:pointer}
+button:hover,select:hover,:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.primary{background:var(--accent);color:var(--sheet);border-color:transparent}
+.heading{justify-content:space-between;margin:34px 0 20px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1px}
+h2{font-size:18px}
+p,small,label{color:var(--muted);font-size:14px}
+section,article{border-radius:12px;padding:20px}
+.row{align-items:end}
+label{flex:1;min-width:155px}
+select{display:block;width:100%;margin-top:6px;color:var(--ink)}
+#guide{margin-top:12px}
+#notice{color:var(--red);font-weight:550;margin-top:8px}
+#notice:empty{display:none}
+#counts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+article strong{display:block;font-size:29px;font-variant-numeric:tabular-nums}
+.added{color:var(--green)}
+.changed{color:var(--accent)}
+.removed{color:var(--red)}
+#records{padding:0;overflow:hidden}
+#records .tools{padding:16px 20px;justify-content:space-between}
+#source{background:var(--tint);color:var(--accent);padding:4px 10px;border-radius:6px;font-weight:600}
+.entry{display:grid;grid-template-columns:1.3fr .95fr 1.65fr .8fr;gap:12px;padding:14px 20px;border-top:1px solid var(--rule);align-items:center;font-size:14px}
+.entry:first-child{background:var(--bg);font-weight:600;color:var(--muted)}
+code{font:600 14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.entry small{display:block;font-size:12px;margin-top:3px}
+footer{padding:18px 0 40px;max-width:90ch}
+footer p{margin-top:5px}
+#empty{padding:28px;text-align:center}
+@media(max-width:740px){
+#counts,.entry{grid-template-columns:1fr 1fr;gap:8px}
+.entry:first-child{display:none}
+.entry>*:nth-child(even){text-align:right}
+article,.entry,section{padding:14px}
+.heading{margin:18px 0}
+button{padding:8px 10px}
+label{min-width:100%}
+}
+@media print{button,header,#guide{display:none}.entry{break-inside:avoid}body{background:white}}
+</style>
+</head>
+<body>
+<header><nav><b class="brand">GQL<span>Hunter</span> · Offline</b>
+<button id="language">EN</button><button id="theme"></button></nav></header>
+<main>
+<div class="heading">
+<h1 id="title"></h1>
+<div class="tools">
+<button id="demo"></button><button id="print"></button><button class="primary" id="open"></button>
+<input hidden type="file" id="file" accept=".json,application/json">
+</div>
+</div>
+<section>
+<div class="row">
+<label><span id="from"></span><select id="base"></select></label>
+<label><span id="to"></span><select id="current"></select></label>
+<button id="clear"></button>
+</div>
+<p id="guide"></p><p role="alert" id="notice"></p>
+</section>
+<div id="counts" aria-live="polite"></div>
+<section id="records">
+<div class="tools"><h2 id="operations"></h2><small id="source"></small></div>
+<div id="rows"></div>
+</section>
+<footer><h2 id="limits"></h2><p id="confidence"></p><p id="scope"></p></footer>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+let english = false;
+const t = (ru, en) => english ? en : ru;
+const historyList = [];
+const aliases = new Map();
+let demoMode = true;
+let failed = false;
+
+function node(tag, text, style = "") {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  item.className = style;
+  return item;
+}
+
+function ensure(valid) {
+  if (!valid) throw new Error("Invalid snapshot");
+}
+
+function identifier(value) {
+  ensure(typeof value === "string" && /^[_A-Za-z][_A-Za-z0-9]{0,127}$/.test(value));
+  return value;
+}
+
+function typeName(value) {
+  ensure(typeof value === "string" && value.length <= 160);
+  const match = /^(\[*)([_A-Za-z][_A-Za-z0-9]*)(!?)(\]!?)*$/.exec(value);
+  ensure(match && match[1].length === (value.match(/\]/g) || []).length);
+  return value;
+}
+
+// Only compare the fields written by GQLHunter's operations.json exporter.
+function snapshot(rows) {
+  ensure(Array.isArray(rows) && rows.length <= 1000);
+  const operations = new Map();
+  rows.forEach((row, index) => {
+    ensure(["query","mutation","subscription"].includes(row.type));
+    const key = row.type + "." + identifier(row.name);
+    ensure(!operations.has(key));
+    ensure(row.args_json === null || typeof row.args_json === "string");
+    const args = row.args_json === null ? [] : JSON.parse(row.args_json);
+    ensure(Array.isArray(args) && args.length <= 100);
+    const signature = args.map(arg => [identifier(arg.name), typeName(arg.type)]);
+    ensure(new Set(signature.map(arg => arg[0])).size === args.length);
+    signature.sort((a, b) => a[0] < b[0] ? -1 : 1);
+    operations.set(key, {
+      number: index + 1,
+      args: JSON.stringify(signature),
+      result: row.return_type === null ? null : typeName(row.return_type)
+    });
+  });
+  return operations;
+}
+
+function clearHistory() {
+  historyList.length = 0;
+  aliases.clear();
+  failed = false;
+  demoMode = false;
+}
+
+function add(operations) {
+  for (const key of operations.keys()) {
+    if (!aliases.has(key)) aliases.set(key, aliases.size + 1);
+  }
+  historyList.push(operations);
+  el("base").add(new Option("", historyList.length - 1));
+  el("current").add(new Option("", historyList.length - 1));
+  el("base").value = String(historyList.length - 2);
+  el("current").value = String(historyList.length - 1);
+}
+
+function reset() {
+  clearHistory();
+  el("base").replaceChildren(new Option("", -1));
+  el("current").replaceChildren();
+}
+
+function loadDemo() {
+  reset();
+  demoMode = true;
+  function field(name, result, type = "query") {
+    return {type, name, args_json: null, return_type: result};
+  }
+  const shared = [field("book", "Book"), field("authors", "[Author]"), field("saveBook", "Book", "mutation")];
+  add(snapshot([...shared, field("catalog", "[Book]"), field("legacyTitle", "String")]));
+  add(snapshot([...shared, field("catalog", "[Book!]!"), field("editions", "[Edition]")]));
+  render();
+}
+
+function compare(before, after) {
+  const items = [];
+  for (const key of new Set([...after.keys(), ...before.keys()])) {
+    const old = before.get(key);
+    const now = after.get(key);
+    const evidence = [];
+    let status;
+    const partial = old?.result === null || now?.result === null;
+    if (!old || !now) {
+      status = now ? "added" : "removed";
+      evidence.push(now ? t("Только в новом снимке","Only in current") : t("Только в исходном","Only in baseline"));
+    } else {
+      if (old.args !== now.args) evidence.push(t("Изменены аргументы","Arguments changed"));
+      if (!partial && old.result !== now.result) {
+        evidence.push(demoMode ? old.result + " → " + now.result : t("Изменён тип ответа","Return type changed"));
+      }
+      status = evidence.length ? "changed" : partial ? "unknown" : "same";
+      if (status === "same") evidence.push(t("Сигнатуры совпадают","Matching signatures"));
+    }
+    if (partial) evidence.push(t("Тип ответа неизвестен","Missing return type"));
+    items.push({key, status, partial, evidence, old, now});
+  }
+  return items;
+}
+
+function render() {
+  document.documentElement.lang = english ? "en" : "ru";
+  const dark = document.documentElement.classList.contains("dark");
+  const labels = {
+    language: t("EN","RU"), theme: dark ? t("Светлая тема","Light mode") : t("Тёмная тема","Dark mode"),
+    title: t("Сравнение схем","Schema comparison"), open: t("Открыть JSON","Open JSON"),
+    demo: t("Демо","Demo"), print: t("Печать","Print"), clear: t("Очистить","Clear"),
+    from: t("Исходный снимок","Baseline"), to: t("Текущий снимок","Current snapshot"),
+    operations: t("Операции","Operations"),
+    source: demoMode ? t("Демо · Библиотека","Demo · Library") : t("Локальные данные","Local data"),
+    guide: t("Открывайте operations.json по одному в порядке версий. Первый файл заменит демо. До 10 снимков в памяти вкладки, по 1 МиБ и 1 000 операций каждый.",
+             "Open operations.json files individually in version order. The first file replaces the demo. This tab holds up to 10 snapshots, each up to 1 MiB and 1,000 operations."),
+    notice: failed ? t("Импорт отклонён. Проверьте лимиты, формат операций и уникальность имён внутри каждого вида операций.",
+                       "Import rejected. Check limits, operation format and unique names within each operation kind.") : "",
+    limits: t("Как читать сравнение","Reading the comparison"),
+    confidence: t("Высокая уверенность означает прямое сравнение записей. При пропуске типа ответа уверенность ограничена. Номера строк обозначают позиции в массивах JSON, начиная с 1.",
+                  "High confidence reflects a direct record comparison. Missing return types limit confidence. Row numbers are one-based positions in the JSON arrays."),
+    scope: t("Сравниваются только сохранённые операции, имена и типы аргументов и типы ответа. Неполный экспорт может выглядеть как удаление. Имена из файлов заменены псевдонимами. Оценка безопасности требует отдельной проверки.",
+             "Only saved operations, argument names and types, and return types are compared. Partial exports can look like removals. Imported names use aliases. Security assessment requires separate review.")
+  };
+  for (const [id, text] of Object.entries(labels)) el(id).textContent = text;
+  const base = el("base");
+  const current = el("current");
+  const start = Number(base.value);
+  const end = Number(current.value);
+  const comparing = start >= 0 && historyList.length > 0;
+  base.options[0].text = t("Без сравнения","Single snapshot");
+  historyList.forEach((ops, index) => {
+    const name = (demoMode ? t("Демо ","Demo ") : t("Файл ","File ")) + (index + 1) + " · " + ops.size + t(" оп."," ops");
+    base.options[index + 1].text = current.options[index].text = name;
+    base.options[index + 1].disabled = index === end;
+  });
+  base.disabled = historyList.length < 2;
+  current.disabled = el("print").disabled = !historyList.length;
+  const after = historyList[end] || new Map();
+  const statuses = {
+    added:t("Добавлено","Added"), changed:t("Изменено","Changed"), removed:t("Удалено","Removed"),
+    unknown:t("Недостаточно данных","Incomplete"), same:t("Без изменений","Unchanged")
+  };
+  const items = compare(historyList[start] || new Map(), after);
+  const counts = el("counts");
+  counts.replaceChildren();
+  function metric(label, count, style) {
+    const card = document.createElement("article");
+    card.append(node("p", label), node("strong", count, style));
+    counts.append(card);
+  }
+  metric(t("Всего в текущем","Current total"), after.size, "");
+  for (const kind of ["added","changed","removed"]) {
+    metric(statuses[kind], comparing ? items.filter(item => item.status === kind).length : "—", kind);
+  }
+  const rows = el("rows");
+  rows.replaceChildren();
+  if (!items.length) {
+    const empty = node("p", historyList.length ? t("Нет операций","No operations") : t("Откройте файл или выберите демо.","Open a file or select the demo."));
+    empty.id = "empty";
+    rows.append(empty);
+    return;
+  }
+  const head = node("div", "", "entry");
+  for (const text of [t("Операция","Operation"),t("Статус","Status"),t("Основание","Evidence"),t("Уверенность","Confidence")]) {
+    head.append(node("span", text));
+  }
+  rows.append(head);
+  const order = Object.keys(statuses);
+  if (comparing) items.sort((a,b) => order.indexOf(a.status) - order.indexOf(b.status));
+  for (const item of items) {
+    const row = node("div", "", "entry");
+    const name = demoMode ? item.key : item.key.split(".")[0] + " #" + aliases.get(item.key);
+    const status = comparing ? statuses[item.status] : t("В файле","Present");
+    const proof = node("span", comparing ? item.evidence.join(" · ") :
+      item.partial ? t("Тип ответа неизвестен","Missing return type") : t("Запись операции","Operation record"));
+    const ref = comparing ? (item.old?.number || "—") + " → " : "";
+    proof.append(node("small", t("Запись ","Record ") + ref + (item.now?.number || "—")));
+    row.append(node("code", name), node("b", status, comparing ? item.status : ""), proof,
+      node("span", item.partial ? t("Ограниченная","Limited") : t("Высокая","High")));
+    rows.append(row);
+  }
+}
+
+el("language").onclick = () => { english = !english; render(); };
+el("theme").onclick = () => { document.documentElement.classList.toggle("dark"); render(); };
+el("print").onclick = () => window.print();
+el("demo").onclick = loadDemo;
+el("clear").onclick = () => { reset(); render(); };
+el("base").onchange = render;
+el("current").onchange = () => {
+  if (el("current").value === el("base").value) el("base").value = "-1";
+  render();
+};
+el("open").onclick = () => el("file").click();
+el("file").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  for (const id of ["open","demo","clear"]) el(id).disabled = true;
+  try {
+    ensure(file.size <= 1048576 && historyList.length < 10);
+    const operations = snapshot(JSON.parse(await file.text()));
+    if (demoMode) reset();
+    add(operations);
+    failed = false;
+  } catch {
+    failed = true;
+  } finally {
+    for (const id of ["open","demo","clear"]) el(id).disabled = false;
+    render();
+  }
+};
+loadDemo();
+</script>
+</body>
+</html>

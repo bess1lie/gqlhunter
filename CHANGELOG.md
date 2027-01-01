@@ -2,6 +2,12 @@
 
 All notable changes to `gqlhunter` — detection-first, scope-aware GraphQL recon.
 
+## [1.0.0] · Local candidate
+
+- Compare local operation exports in the bundled offline panel with synthetic demo data, evidence references, and confidence labels.
+- Review comparisons in Russian or English and print them to PDF.
+- Align the Python example in the scope guide with Ruff formatting.
+
 ## [0.3.0] — 2026-08-27 — Global Update (Stability)
 
 > Идеально работает — потом новые фичи. `0.3.0` закрывает все блокеры `0.2.1`.

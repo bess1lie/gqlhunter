@@ -4,7 +4,7 @@
 
 gqlhunter helps application security reviewers inspect authorized GraphQL services and compare schema observations between runs. The CLI keeps results in SQLite and offers reports, exports and a local dashboard.
 
-**Published release:** [v0.3.0](https://github.com/bess1lie/gqlhunter/releases/tag/v0.3.0) · Python 3.11+ · [MIT](LICENSE)
+**Local 1.0.0 candidate** · Latest published release [v0.3.0](https://github.com/bess1lie/gqlhunter/releases/tag/v0.3.0) · Python 3.11+ · [MIT](LICENSE)
 
 ## Review the output
 
@@ -13,6 +13,12 @@ gqlhunter helps application security reviewers inspect authorized GraphQL servic
 - Export results as JSON or SARIF to review alongside other evidence.
 
 The [dashboard preview](screenshots/dashboard-preview.png) shows run history. The [report preview](screenshots/report-preview.png) shows how observations are presented.
+
+### Offline comparison
+
+Open [offline.html](gqlhunter/offline.html) in a browser from a local copy. The demo compares two synthetic library snapshots. Open two GQLHunter `operations.json` exports in sequence and select a baseline and current snapshot. Use Print to save a PDF summary.
+
+The tab keeps up to 10 snapshots in memory and hides imported names. Match record positions to the original JSON arrays. Gaps in exports can look like removed operations. Demo resets the history.
 
 ## Installation
 

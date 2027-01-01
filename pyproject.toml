@@ -1,6 +1,6 @@
 [project]
 name = "gqlhunter"
-version = "0.3.0"
+version = "1.0.0"
 description = "GraphQL recon & analysis CLI — schema discovery, risk classification, IDOR candidates"
 authors = [
     { name = "bess1lie" },
